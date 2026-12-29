@@ -272,17 +272,14 @@
               var row = document.createElement("div");
               row.className = "size-row";
               row.dataset.rowKey = sKey;
-              row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:4px;padding:7px 0;border-top:1px dashed rgba(0,0,0,.14)";
 
               var rowLabel = document.createElement("span");
               rowLabel.className = "size-row__label";
               rowLabel.textContent = size.label;
-              rowLabel.style.cssText = "font-weight:700;font-size:12px;min-width:2em;text-align:start;opacity:.85";
               row.appendChild(rowLabel);
 
               var rowPrice = document.createElement("div");
               rowPrice.className = "card__price";
-              rowPrice.style.cssText = "margin:0;font-size:12px;white-space:nowrap";
               rowPrice.innerHTML = (Number(size.price) || 0) + " <span>" + CURRENCY + "</span>";
               row.appendChild(rowPrice);
 
@@ -404,14 +401,6 @@
       plus.setAttribute("aria-label", "زيادة الكمية");
       plus.addEventListener("click", function () { changeQty(key, 1); });
 
-      if (holder.closest && holder.closest(".size-row")) {
-        [minus, plus].forEach(function (b) {
-          b.style.cssText = "padding:2px 5px;font-size:13px;line-height:1.1;min-width:0";
-        });
-        qtyEl.style.cssText = "font-size:12px;min-width:10px;text-align:center";
-        stepper.style.cssText = "display:flex;align-items:center;gap:2px";
-        holder.style.flex = "0 0 auto";
-      }
       stepper.appendChild(minus);
       stepper.appendChild(qtyEl);
       stepper.appendChild(plus);

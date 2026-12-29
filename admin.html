@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>لوحة تحكم منيو مطعم زين — Zein Admin</title>
-<meta name="theme-color" content="#8e1c22">
+<meta name="theme-color" content="#ea580c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --r:#8e1c22;
-  --r2:#6f1216;
-  --r-soft:#f6e9e6;
-  --bg:#f8f4ed;
+  --r:#ea580c;
+  --r2:#c2410c;
+  --r-soft:#fff1e6;
+  --bg:#fffaf5;
   --card:#ffffff;
-  --ink:#241d1a;
-  --ink-soft:#6b5f56;
-  --line:#e8dfd3;
+  --ink:#241a14;
+  --ink-soft:#6e5b4e;
+  --line:#f0dfd0;
   --ok:#16a34a;
   --bad:#dc2626;
   --warn:#d97706;
@@ -71,7 +71,7 @@ textarea{resize:vertical}
 /* Login */
 .login{
   min-height:100vh;
-  background:radial-gradient(130% 150% at 50% -20%, #a8282e 0%, #8e1c22 48%, #6f1216 100%);
+  background:radial-gradient(130% 150% at 50% -20%, #ff7a18 0%, #ea580c 48%, #c2410c 100%);
   display:grid;
   place-items:center;
   padding:20px;
@@ -298,7 +298,7 @@ label.lbl{font-size:12.5px;font-weight:800;color:var(--ink-soft);display:block;m
 <div id="root"></div>
 <div class="toast" id="toast"></div>
 
-<script src="menu-data.js?v=9"></script>
+<script src="menu-data.js?v=10"></script>
 <script>
 let D = ZEIN_STORE.load();
 let view = 'dash';
