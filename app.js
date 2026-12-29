@@ -16,6 +16,11 @@
 
   var menuEl = document.getElementById("menu");
   var navEl = document.getElementById("sectionNav");
+  var searchInputEl = document.getElementById("menuSearch");
+  var clearSearchEl = document.getElementById("clearSearch");
+  var searchEmptyEl = document.getElementById("searchEmpty");
+  var searchQuery = "";
+  var revealObserver = null;
   var heroSloganEl = document.getElementById("heroSlogan");
   var heroDeliveryEl = document.getElementById("heroDelivery");
   var heroMetaEl = document.getElementById("heroMeta");
@@ -153,15 +158,10 @@
   function applyTheme(t) {
     if (!t || typeof t !== "object") return;
     var root = document.documentElement;
+    // Cosmic edition keeps dark space background & glass surfaces;
+    // only accent colors follow theme overrides.
     if (t.primary) root.style.setProperty("--red", t.primary);
     if (t.deep) root.style.setProperty("--red-deep", t.deep);
-    if (t.bg) root.style.setProperty("--bg", t.bg);
-    if (t.soft) {
-      root.style.setProperty("--red-soft", t.soft);
-      root.style.setProperty("--bg-soft", t.soft);
-    }
-    var metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme && t.primary) metaTheme.setAttribute("content", t.primary);
   }
 
   function applyRestaurantMeta() {
@@ -260,23 +260,48 @@
     menuIndex = {};
 
     var ordering = isOrderingEnabled();
+    var q = (searchQuery || "").trim().toLowerCase();
+    var totalShown = 0;
     var navFrag = document.createDocumentFragment();
     var menuFrag = document.createDocumentFragment();
 
     (DATA.sections || []).forEach(function (section) {
       if (section.visible === false) return;
+
+      var allBlocks = blocksFor(section);
+      var filteredBlocks = allBlocks.map(function (grp) {
+        var items = (grp.items || []).filter(function (raw) {
+          if (!q) return true;
+          var nm = (typeof raw === "string" ? raw : raw.name || "").toLowerCase();
+          var nt = (typeof raw === "object" && raw.note ? raw.note : "").toLowerCase();
+          var bd = (typeof raw === "object" && raw.badge ? raw.badge : "").toLowerCase();
+          return nm.indexOf(q) !== -1 || nt.indexOf(q) !== -1 || bd.indexOf(q) !== -1 || (section.title || "").toLowerCase().indexOf(q) !== -1;
+        });
+        return { title: grp.title, note: grp.note, items: items };
+      }).filter(function (grp) { return grp.items.length > 0; });
+
+      var secItemCount = filteredBlocks.reduce(function (sum, g) { return sum + g.items.length; }, 0);
+      if (q && secItemCount === 0) return;
+      totalShown += secItemCount;
+
       menuIndex[section.id] = section;
 
-      // nav chip
+      // nav chip with count pill
       var chip = document.createElement("button");
       chip.type = "button";
       chip.className = "nav-chip";
-      chip.textContent = section.title;
       chip.dataset.target = "sec-" + section.id;
+      var chipLabel = document.createElement("span");
+      chipLabel.textContent = section.title;
+      var chipCnt = document.createElement("span");
+      chipCnt.className = "nav-chip__count";
+      chipCnt.textContent = secItemCount;
+      chip.appendChild(chipLabel);
+      chip.appendChild(chipCnt);
       chip.addEventListener("click", function () {
         var target = document.getElementById("sec-" + section.id);
         if (target) {
-          var top = target.getBoundingClientRect().top + window.pageYOffset - 62;
+          var top = target.getBoundingClientRect().top + window.pageYOffset - 66;
           window.scrollTo({ top: top, behavior: "smooth" });
         }
       });
@@ -292,9 +317,14 @@
       var h2 = document.createElement("h2");
       h2.textContent = section.title;
       head.appendChild(h2);
+      var secIdxEl = document.createElement("span");
+      secIdxEl.className = "sec-index";
+      var secNum = navFrag.childNodes.length;
+      secIdxEl.textContent = (secNum < 10 ? "0" : "") + secNum;
+      head.appendChild(secIdxEl);
       sec.appendChild(head);
 
-      blocksFor(section).forEach(function (group) {
+      filteredBlocks.forEach(function (group) {
         var wrap = document.createElement("div");
         wrap.className = "group";
 
@@ -425,6 +455,40 @@
 
     navEl.appendChild(navFrag);
     menuEl.appendChild(menuFrag);
+    if (searchEmptyEl) searchEmptyEl.hidden = totalShown > 0 || !q;
+    setupCardReveal();
+  }
+
+  function setupCardReveal() {
+    if (revealObserver) {
+      revealObserver.disconnect();
+      revealObserver = null;
+    }
+    var cards = Array.prototype.slice.call(menuEl.querySelectorAll(".card"));
+    if (!cards.length) return;
+    if (!("IntersectionObserver" in window) || searchQuery.trim()) {
+      cards.forEach(function (c) { c.classList.add("is-in"); });
+      return;
+    }
+    cards.forEach(function (c) { c.classList.add("reveal"); });
+    revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-in");
+        revealObserver.unobserve(entry.target);
+      });
+    }, { rootMargin: "220px 0px 80px 0px", threshold: 0.01 });
+    cards.forEach(function (c, idx) {
+      if (idx < 12) {
+        c.classList.add("is-in");
+      } else {
+        revealObserver.observe(c);
+      }
+    });
+    // Fallback so fast jumps never leave a card hidden
+    window.setTimeout(function () {
+      cards.forEach(function (c) { c.classList.add("is-in"); });
+    }, 650);
   }
 
   /* ---------- card action: add button, stepper, or sold-out pill ---------- */
@@ -526,10 +590,16 @@
     var n = countItems();
     var total = totalPrice();
     var show = isOrderingEnabled() && n > 0;
+    var changed = cartCount.textContent !== String(n);
     cartCount.textContent = n;
     cartTotal.textContent = total;
     cartBar.hidden = !show;
     document.body.classList.toggle("has-cart", show);
+    if (changed && show) {
+      cartCount.classList.remove("bump");
+      void cartCount.offsetWidth;
+      cartCount.classList.add("bump");
+    }
     if (!show && sheet.classList.contains("is-open")) closeSheet();
   }
 
@@ -768,6 +838,27 @@
   }
 
   /* ---------- events ---------- */
+  if (searchInputEl) {
+    searchInputEl.addEventListener("input", function () {
+      searchQuery = searchInputEl.value || "";
+      if (clearSearchEl) clearSearchEl.hidden = !searchQuery;
+      buildMenu();
+      trackScroll();
+    });
+  }
+  if (clearSearchEl) {
+    clearSearchEl.addEventListener("click", function () {
+      searchQuery = "";
+      if (searchInputEl) {
+        searchInputEl.value = "";
+        searchInputEl.focus();
+      }
+      clearSearchEl.hidden = true;
+      buildMenu();
+      trackScroll();
+    });
+  }
+
   document.getElementById("openReview").addEventListener("click", openSheet);
   document.getElementById("closeReview").addEventListener("click", closeSheet);
   overlay.addEventListener("click", closeSheet);

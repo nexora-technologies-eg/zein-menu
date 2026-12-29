@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ea580c">
+<meta name="theme-color" content="#0b080a">
 <title>مطعم زين | منيو</title>
 <meta name="description" content="منيو مطعم زين — بيتزا، مكرونات، كريب، سندوتشات، سوري، مشويات وصواني. خدمة توصيل ٢٤ ساعة.">
 <meta property="og:title" content="مطعم زين | منيو">
 <meta property="og:description" content="منيو مطعم زين — اطلب الآن على واتساب. خدمة توصيل ٢٤ ساعة.">
 <meta property="og:type" content="website">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="مطعم زين">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
@@ -18,28 +18,67 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=cosmic2">
 </head>
 <body>
+
+<!-- Cinematic ultra-fast intro splash -->
+<div class="intro" id="introSplash" aria-hidden="true">
+  <div class="intro__ring"></div>
+  <img class="intro__logo" src="logo.png" alt="">
+</div>
+
+<!-- Scroll energy progress bar -->
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+<!-- Cosmic starfield + shooting stars + rising molten embers -->
+<canvas id="spaceCanvas" class="space-canvas" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true">
+  <span class="aurora__blob aurora__blob--1"></span>
+  <span class="aurora__blob aurora__blob--2"></span>
+  <span class="aurora__blob aurora__blob--3"></span>
+  <span class="aurora__grid"></span>
+</div>
 
 <header class="hero">
   <div class="hero__top" id="heroTop"></div>
   <div class="hero__inner">
-    <img class="hero__logo" id="heroLogo" src="logo.png" alt="شعار مطعم زين">
+    <div class="orbit-stage">
+      <span class="orbit orbit--1" aria-hidden="true"></span>
+      <span class="orbit orbit--2" aria-hidden="true"></span>
+      <span class="orbit orbit--3" aria-hidden="true"></span>
+      <span class="orbit__core-glow" aria-hidden="true"></span>
+      <img class="hero__logo" id="heroLogo" src="logo.png" alt="شعار مطعم زين">
+    </div>
+
     <p class="hero__slogan" id="heroSlogan">زين الطعم زين اللمة</p>
     <p class="hero__delivery" id="heroDelivery">خدمة توصيل ٢٤ ساعة</p>
+
     <p class="hero__meta" id="heroMeta" hidden></p>
     <div class="closed-banner" id="closedBanner" hidden></div>
     <div class="hero__notice" id="heroNotice" hidden></div>
   </div>
 </header>
 
+<div class="search-wrap">
+  <div class="search-box">
+    <svg class="search-box__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7"></circle>
+      <path d="m20 20-3.5-3.5"></path>
+    </svg>
+    <input class="search-box__input" id="menuSearch" type="search" placeholder="ابحث عن أي صنف... (بيتزا، شاورما، كريب)" autocomplete="off">
+    <button class="search-box__clear" id="clearSearch" type="button" aria-label="مسح البحث" hidden>✕</button>
+  </div>
+</div>
+
 <nav class="catnav" id="sectionNav" aria-label="أقسام المنيو"></nav>
 
 <main id="menu" class="menu"></main>
+<p class="search-empty" id="searchEmpty" hidden>مفيش أصناف مطابقة لبحثك — جرّب كلمة تانية</p>
 
 <footer class="site-footer">
-  <p class="footer__title">للتواصل والطلب</p>
+  <div class="footer__glow" aria-hidden="true"></div>
+  <p class="footer__title">للتواصل والطلب المباشر</p>
   <div class="footer__phones" id="footerPhones">
     <a class="footer__phone" href="tel:01070823703" dir="ltr">01070823703</a>
     <a class="footer__phone" href="tel:01133684282" dir="ltr">01133684282</a>
@@ -107,8 +146,11 @@
   </div>
 </section>
 
-<script src="menu-data.js?v=12"></script>
-<script src="app.js?v=12"></script>
-<script src="pwa.js?v=12"></script>
+<button class="to-top" id="toTop" type="button" aria-label="العودة للأعلى" hidden>↑</button>
+
+<script src="menu-data.js?v=cosmic2"></script>
+<script src="app.js?v=cosmic2"></script>
+<script src="pwa.js?v=cosmic2"></script>
+<script src="space-fx.js?v=cosmic2"></script>
 </body>
 </html>
