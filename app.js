@@ -4,16 +4,25 @@
 
   var STORAGE_KEY = "zein_cart_v2";
   var CUST_KEY = "zein_cust_v1";
-  var CURRENCY = MENU_DATA.currency;
+  var DATA = typeof ZEIN_STORE !== "undefined" ? ZEIN_STORE.load() : MENU_DATA;
+  var CURRENCY = DATA.currency || "جنيه";
   var MODE_LABEL = { delivery: "توصيل", pickup: "استلام من الفرع" };
 
   var cart = loadCart(); // { itemKey: qty }
   var cust = loadCust(); // { mode, name, phone, address }
   var attempted = false; // هل حاول يبعت الطلب قبل كده؟
-  var menuIndex = {}; // itemKey -> {name, section}
+  var menuIndex = {}; // itemKey -> {name, section, size?, price, avail}
+  var scrollObserver = null;
 
   var menuEl = document.getElementById("menu");
   var navEl = document.getElementById("sectionNav");
+  var heroSloganEl = document.getElementById("heroSlogan");
+  var heroDeliveryEl = document.getElementById("heroDelivery");
+  var heroMetaEl = document.getElementById("heroMeta");
+  var heroNoticeEl = document.getElementById("heroNotice");
+  var footerPhonesEl = document.getElementById("footerPhones");
+  var footerDeliveryEl = document.getElementById("footerDelivery");
+  var footerSloganEl = document.getElementById("footerSlogan");
   var cartBar = document.getElementById("cartBar");
   var cartCount = document.getElementById("cartCount");
   var cartTotal = document.getElementById("cartTotal");
@@ -124,12 +133,67 @@
     return p;
   }
 
+  function isOrderingEnabled() {
+    return DATA.restaurant && DATA.restaurant.ordering !== false;
+  }
+
+  function applyRestaurantMeta() {
+    var r = DATA.restaurant || {};
+    CURRENCY = DATA.currency || "جنيه";
+    if (r.name) {
+      document.title = r.name + " | منيو";
+      var logo = document.getElementById("heroLogo");
+      if (logo) logo.alt = "شعار " + r.name;
+    }
+    if (heroSloganEl) heroSloganEl.textContent = r.slogan || "";
+    if (heroDeliveryEl) {
+      heroDeliveryEl.textContent = r.delivery || "";
+      heroDeliveryEl.hidden = !r.delivery;
+    }
+    if (heroMetaEl) {
+      var metaParts = [];
+      if (r.address && r.address.trim()) metaParts.push(r.address.trim());
+      if (r.hours && r.hours.trim()) metaParts.push(r.hours.trim());
+      heroMetaEl.textContent = metaParts.join(" • ");
+      heroMetaEl.hidden = metaParts.length === 0;
+    }
+    if (heroNoticeEl) {
+      var notice = (r.notice || "").trim();
+      heroNoticeEl.textContent = notice;
+      heroNoticeEl.hidden = !notice;
+    }
+    if (footerPhonesEl && Array.isArray(r.phones)) {
+      footerPhonesEl.innerHTML = "";
+      r.phones.forEach(function (ph) {
+        if (!ph) return;
+        var a = document.createElement("a");
+        a.className = "footer__phone";
+        a.href = "tel:" + String(ph).replace(/[^\d+]/g, "");
+        a.dir = "ltr";
+        a.textContent = ph;
+        footerPhonesEl.appendChild(a);
+      });
+    }
+    if (footerDeliveryEl) {
+      footerDeliveryEl.textContent = r.delivery || "";
+      footerDeliveryEl.hidden = !r.delivery;
+    }
+    if (footerSloganEl) footerSloganEl.textContent = r.slogan || "";
+  }
+
   /* ---------- render menu ---------- */
   function buildMenu() {
+    applyRestaurantMeta();
+    navEl.innerHTML = "";
+    menuEl.innerHTML = "";
+    menuIndex = {};
+
+    var ordering = isOrderingEnabled();
     var navFrag = document.createDocumentFragment();
     var menuFrag = document.createDocumentFragment();
 
-    MENU_DATA.sections.forEach(function (section) {
+    (DATA.sections || []).forEach(function (section) {
+      if (section.visible === false) return;
       menuIndex[section.id] = section;
 
       // nav chip
@@ -173,22 +237,37 @@
         var grid = document.createElement("div");
         grid.className = "grid";
 
-                (group.items || []).forEach(function (raw) {
+        (group.items || []).forEach(function (raw) {
           var spec = typeof raw === "string" ? { name: raw, price: 0 } : raw;
           var name = spec.name;
+          var isAvail = spec.avail !== false;
 
           if (spec.sizes && spec.sizes.length) {
             var sized = document.createElement("article");
-            sized.className = "card card--sized";
+            sized.className = "card card--sized" + (isAvail ? "" : " is-soldout");
+
+            if (spec.badge && spec.badge.trim()) {
+              var sBadge = document.createElement("span");
+              sBadge.className = "card__badge";
+              sBadge.textContent = spec.badge.trim();
+              sized.appendChild(sBadge);
+            }
 
             var sizedTitle = document.createElement("h3");
             sizedTitle.className = "card__name";
             sizedTitle.textContent = name;
             sized.appendChild(sizedTitle);
 
+            if (spec.note && spec.note.trim()) {
+              var sNote = document.createElement("p");
+              sNote.className = "card__note";
+              sNote.textContent = spec.note.trim();
+              sized.appendChild(sNote);
+            }
+
             spec.sizes.forEach(function (size) {
               var sKey = keyFor(section.id, name, size.label);
-              menuIndex[sKey] = { name: name, section: section.title, size: size.label, price: size.price };
+              menuIndex[sKey] = { name: name, section: section.title, size: size.label, price: Number(size.price) || 0, avail: isAvail };
 
               var row = document.createElement("div");
               row.className = "size-row";
@@ -204,7 +283,7 @@
               var rowPrice = document.createElement("div");
               rowPrice.className = "card__price";
               rowPrice.style.cssText = "margin:0;font-size:12px;white-space:nowrap";
-              rowPrice.innerHTML = size.price + " <span>" + CURRENCY + "</span>";
+              rowPrice.innerHTML = (Number(size.price) || 0) + " <span>" + CURRENCY + "</span>";
               row.appendChild(rowPrice);
 
               var rowAction = document.createElement("div");
@@ -213,7 +292,7 @@
               row.appendChild(rowAction);
 
               sized.appendChild(row);
-              renderCardAction(row, sKey);
+              renderCardAction(row, sKey, isAvail, ordering);
             });
 
             grid.appendChild(sized);
@@ -221,23 +300,37 @@
           }
 
           var key = keyFor(section.id, name);
-          menuIndex[key] = { name: name, section: section.title, price: spec.price || 0 };
+          menuIndex[key] = { name: name, section: section.title, price: Number(spec.price) || 0, avail: isAvail };
 
           var card = document.createElement("article");
-          card.className = "card";
+          card.className = "card" + (isAvail ? "" : " is-soldout");
           card.dataset.key = key;
+
+          if (spec.badge && spec.badge.trim()) {
+            var badge = document.createElement("span");
+            badge.className = "card__badge";
+            badge.textContent = spec.badge.trim();
+            card.appendChild(badge);
+          }
 
           var title = document.createElement("h3");
           title.className = "card__name";
           title.textContent = name;
           card.appendChild(title);
 
+          if (spec.note && spec.note.trim()) {
+            var iNote = document.createElement("p");
+            iNote.className = "card__note";
+            iNote.textContent = spec.note.trim();
+            card.appendChild(iNote);
+          }
+
           var foot = document.createElement("div");
           foot.className = "card__foot";
 
           var price = document.createElement("div");
           price.className = "card__price";
-          price.innerHTML = (spec.price || 0) + " <span>" + CURRENCY + "</span>";
+          price.innerHTML = (Number(spec.price) || 0) + " <span>" + CURRENCY + "</span>";
           foot.appendChild(price);
 
           var action = document.createElement("div");
@@ -247,7 +340,7 @@
 
           card.appendChild(foot);
           grid.appendChild(card);
-          renderCardAction(card, key);
+          renderCardAction(card, key, isAvail, ordering);
         });
 
         wrap.appendChild(grid);
@@ -266,10 +359,28 @@
     menuEl.appendChild(menuFrag);
   }
 
-  /* ---------- card action: add button or stepper ---------- */
-  function renderCardAction(card, key) {
+  /* ---------- card action: add button, stepper, or sold-out pill ---------- */
+  function renderCardAction(card, key, isAvail, ordering) {
     var holder = card.querySelector('[data-role="action"]');
     holder.innerHTML = "";
+    var info = menuIndex[key];
+    var avail = isAvail !== undefined ? isAvail : (!info || info.avail !== false);
+    var canOrder = ordering !== undefined ? ordering : isOrderingEnabled();
+
+    if (!avail) {
+      card.classList.remove("is-added");
+      var pill = document.createElement("span");
+      pill.className = "soldout-pill";
+      pill.textContent = "خلصان";
+      holder.appendChild(pill);
+      return;
+    }
+
+    if (!canOrder) {
+      card.classList.remove("is-added");
+      return;
+    }
+
     var qty = cart[key] || 0;
 
     if (qty > 0) {
@@ -354,11 +465,12 @@
   function syncCartUI() {
     var n = countItems();
     var total = totalPrice();
+    var show = isOrderingEnabled() && n > 0;
     cartCount.textContent = n;
     cartTotal.textContent = total;
-    cartBar.hidden = n === 0;
-    document.body.classList.toggle("has-cart", n > 0);
-    if (n === 0 && sheet.classList.contains("is-open")) closeSheet();
+    cartBar.hidden = !show;
+    document.body.classList.toggle("has-cart", show);
+    if (!show && sheet.classList.contains("is-open")) closeSheet();
   }
 
   /* ---------- order form: mode + customer fields ---------- */
@@ -509,7 +621,9 @@
 
   function buildWhatsAppLink() {
     var lines = [];
-    lines.push("طلب جديد من منيو مطعم زين");
+    var rName = (DATA.restaurant && DATA.restaurant.name) || "مطعم زين";
+    var waNum = (DATA.restaurant && DATA.restaurant.whatsapp) || "201070823703";
+    lines.push("طلب جديد من منيو " + rName);
     lines.push("طريقة الاستلام: " + (MODE_LABEL[cust.mode] || MODE_LABEL.delivery));
 
     var name = cust.name.trim();
@@ -532,7 +646,7 @@
     lines.push("الإجمالي: " + totalPrice() + " " + CURRENCY);
 
     var text = lines.join("\n");
-    return "https://wa.me/" + MENU_DATA.restaurant.whatsapp + "?text=" + encodeURIComponent(text);
+    return "https://wa.me/" + waNum + "?text=" + encodeURIComponent(text);
   }
 
   function openSheet() {
@@ -560,11 +674,15 @@
 
   /* ---------- nav active state on scroll ---------- */
   function trackScroll() {
+    if (scrollObserver) {
+      scrollObserver.disconnect();
+      scrollObserver = null;
+    }
     var sections = Array.prototype.slice.call(menuEl.querySelectorAll(".section"));
     var chips = Array.prototype.slice.call(navEl.querySelectorAll(".nav-chip"));
     if (!sections.length || !("IntersectionObserver" in window)) return;
 
-    var observer = new IntersectionObserver(function (entries) {
+    scrollObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
           var id = entry.target.id;
@@ -575,7 +693,7 @@
       });
     }, { rootMargin: "-62px 0px -70% 0px", threshold: 0 });
 
-    sections.forEach(function (s) { observer.observe(s); });
+    sections.forEach(function (s) { scrollObserver.observe(s); });
   }
 
   /* ---------- events ---------- */
@@ -637,4 +755,15 @@
   buildMenu();
   syncCartUI();
   trackScroll();
+
+  if (typeof ZEIN_STORE !== "undefined") {
+    ZEIN_STORE.syncRemote().then(function (remote) {
+      if (!remote) return;
+      DATA = remote;
+      buildMenu();
+      syncCartUI();
+      trackScroll();
+      if (sheet.classList.contains("is-open")) renderReview();
+    });
+  }
 })();

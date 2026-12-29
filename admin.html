@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة تحكم منيو مطعم زين — Zein Admin</title>
+<meta name="theme-color" content="#8e1c22">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --r:#8e1c22;
+  --r2:#6f1216;
+  --r-soft:#f6e9e6;
+  --bg:#f8f4ed;
+  --card:#ffffff;
+  --ink:#241d1a;
+  --ink-soft:#6b5f56;
+  --line:#e8dfd3;
+  --ok:#16a34a;
+  --bad:#dc2626;
+  --warn:#d97706;
+}
+*{box-sizing:border-box;margin:0}
+body{
+  font-family:'Cairo',system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.5;
+}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer}
+input,select,textarea{
+  font-size:14px;
+  font-weight:600;
+  border:1.5px solid #dfd4c5;
+  border-radius:11px;
+  padding:9px 12px;
+  width:100%;
+  color:var(--ink);
+  background:#fff;
+  outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--r)}
+textarea{resize:vertical}
+
+.btn{
+  background:var(--r);
+  color:#fff;
+  border:0;
+  border-radius:11px;
+  padding:10px 18px;
+  font-weight:800;
+  font-size:14px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  text-decoration:none;
+  transition:background .15s;
+}
+.btn:hover{background:var(--r2)}
+.btn:disabled{opacity:.65;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--r);border:1.5px solid var(--r)}
+.btn.ghost:hover{background:var(--r-soft)}
+.btn.red{background:#fff;color:var(--bad);border:1.5px solid #f3b7b7}
+.btn.red:hover{background:#fef2f2}
+.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:9px}
+
+/* Login */
+.login{
+  min-height:100vh;
+  background:radial-gradient(130% 150% at 50% -20%, #a8282e 0%, #8e1c22 48%, #6f1216 100%);
+  display:grid;
+  place-items:center;
+  padding:20px;
+}
+.login-card{
+  background:#fff;
+  border-radius:28px;
+  padding:34px 28px;
+  width:min(390px,100%);
+  text-align:center;
+  box-shadow:0 18px 46px rgba(40,8,10,.34);
+}
+.login-card img{
+  width:155px;
+  height:auto;
+  margin:0 auto 12px;
+  display:block;
+  border-radius:18px;
+  background:var(--r);
+  padding:8px;
+}
+
+/* App Shell */
+.app{
+  display:grid;
+  grid-template-columns:258px 1fr;
+  min-height:100vh;
+}
+aside{
+  background:linear-gradient(180deg, var(--r) 0%, var(--r2) 100%);
+  color:#fff;
+  padding:22px 14px;
+  position:sticky;
+  top:0;
+  height:100vh;
+  overflow:auto;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+aside .a-logo{
+  width:132px;
+  height:auto;
+  display:block;
+  margin:2px auto 16px;
+  filter:drop-shadow(0 4px 10px rgba(0,0,0,.18));
+}
+aside a{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:11px 14px;
+  border-radius:12px;
+  color:#fff;
+  text-decoration:none;
+  font-weight:700;
+  font-size:14.5px;
+  cursor:pointer;
+  opacity:.88;
+}
+aside a.on,aside a:hover{background:rgba(255,255,255,.16);opacity:1}
+aside .sep{font-size:11px;font-weight:800;opacity:.62;margin:14px 12px 4px}
+
+main{padding:26px;max-width:1120px;width:100%}
+.head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+}
+.head h1{font-size:26px;font-weight:900;color:var(--r)}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:20px;
+  box-shadow:0 3px 16px rgba(58,28,20,.06);
+  margin-bottom:16px;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:12px;
+  margin-bottom:16px;
+}
+.stat{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:16px 18px;
+  box-shadow:0 3px 14px rgba(58,28,20,.05);
+}
+.stat b{font-size:30px;font-weight:900;color:var(--r);display:block;line-height:1.15}
+.stat span{font-size:13px;font-weight:700;color:var(--ink-soft)}
+
+.item-card{
+  border:1.5px solid #eadfd1;
+  border-radius:16px;
+  padding:14px;
+  margin-bottom:12px;
+  background:#fffdf9;
+}
+.item-card.off{opacity:.68;background:#f4efe8}
+.item-grid{
+  display:grid;
+  grid-template-columns:1.8fr 130px auto;
+  gap:8px;
+  align-items:center;
+}
+.item-grid.has-sizes{
+  grid-template-columns:1fr auto;
+}
+.item-sub{
+  display:grid;
+  grid-template-columns:1.4fr 1fr auto;
+  gap:8px;
+  margin-top:8px;
+  align-items:center;
+}
+.sizes-box{
+  margin-top:10px;
+  padding:10px 12px;
+  background:var(--bg);
+  border:1px dashed #d7c9b6;
+  border-radius:12px;
+}
+.size-edit-row{
+  display:grid;
+  grid-template-columns:1fr 120px auto;
+  gap:8px;
+  align-items:center;
+  margin-bottom:6px;
+}
+.size-edit-row:last-of-type{margin-bottom:0}
+.acts{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+
+.sw{position:relative;width:44px;height:24px;flex:none;display:inline-block}
+.sw input{display:none}
+.sw span{position:absolute;inset:0;background:#d2c6b7;border-radius:99px;transition:.2s}
+.sw span:before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--ok)}
+.sw input:checked+span:before{transform:translateX(20px)}
+
+.cat-row{
+  display:grid;
+  grid-template-columns:1.2fr 1.4fr auto auto;
+  gap:8px;
+  align-items:center;
+  padding:12px 0;
+  border-bottom:1px solid #ede5d9;
+}
+.cat-row:last-child{border-bottom:0}
+.group-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  background:var(--r-soft);
+  border:1px solid #ead1cc;
+  border-radius:14px;
+  padding:10px 14px;
+  margin-bottom:12px;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+label.lbl{font-size:12.5px;font-weight:800;color:var(--ink-soft);display:block;margin:10px 0 4px}
+.hint{font-size:12.5px;color:var(--ink-soft);margin-top:4px}
+.sold-pill{
+  display:inline-block;
+  background:#fee2e2;
+  color:var(--bad);
+  font-size:12.5px;
+  font-weight:800;
+  padding:4px 10px;
+  border-radius:999px;
+  margin:3px;
+}
+.status-bar{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:12.5px;
+  font-weight:700;
+  color:var(--ink-soft);
+  background:var(--bg);
+  padding:6px 12px;
+  border-radius:999px;
+  border:1px solid var(--line);
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.dot.warn{background:var(--warn)}
+
+.toast{
+  position:fixed;
+  bottom:22px;
+  left:50%;
+  transform:translate(-50%,90px);
+  background:var(--ink);
+  color:#fff;
+  padding:11px 22px;
+  border-radius:999px;
+  font-weight:800;
+  font-size:14px;
+  transition:.25s;
+  z-index:99;
+  box-shadow:0 8px 24px rgba(0,0,0,.22);
+}
+.toast.show{transform:translate(-50%,0)}
+
+@media(max-width:860px){
+  .app{grid-template-columns:1fr}
+  aside{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:10px}
+  aside .a-logo,aside .sep{display:none}
+  aside a{white-space:nowrap;font-size:13.5px;padding:9px 12px}
+  .item-grid,.item-grid.has-sizes,.item-sub,.cat-row,.grid2,.grid3,.size-edit-row{grid-template-columns:1fr}
+  main{padding:14px}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast"></div>
+
+<script src="menu-data.js?v=9"></script>
+<script>
+let D = ZEIN_STORE.load();
+let view = 'dash';
+let auth = Boolean(sessionStorage.getItem('zein_pass'));
+let openCat = D.sections[0]?.id || '';
+let openGroup = D.sections[0]?.groups?.[0]?.id || '';
+let itemSearch = '';
+let syncMode = 'local'; // 'remote' | 'local'
+
+const $r = document.getElementById('root');
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+
+function toast(m) {
+  const t = document.getElementById('toast');
+  t.textContent = m;
+  t.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+async function save(msg = 'تم الحفظ ومزامنة المنيو ✓') {
+  const res = await ZEIN_STORE.save(D);
+  if (res && res.ok === false && res.error === 'UNAUTHORIZED') {
+    toast('انتهت صلاحية الجلسة — سجّل دخول مرة أخرى');
+    logout();
+    return;
+  }
+  if (res && res.ok === false && res.error === 'KV_NOT_BOUND') {
+    syncMode = 'local';
+    toast('تم الحفظ محلياً فقط (اربط MENU_KV على Cloudflare للمزامنة)');
+    return;
+  }
+  if (res && res.ok === false && res.error === 'NETWORK') {
+    toast('تم الحفظ محلياً — تعذر الاتصال بالسيرفر');
+    return;
+  }
+  if (res && res.ok) syncMode = 'remote';
+  toast(msg);
+}
+
+function allItems() {
+  return D.sections.flatMap(s => (s.groups || []).flatMap(g => g.items || []));
+}
+
+function itemBasePrice(it) {
+  if (Array.isArray(it.sizes) && it.sizes.length) {
+    const prices = it.sizes.map(sz => Number(sz.price) || 0);
+    return Math.min(...prices);
+  }
+  return Number(it.price) || 0;
+}
+
+function ensureSelections() {
+  if (!D.sections.length) {
+    openCat = '';
+    openGroup = '';
+    return;
+  }
+  let sec = D.sections.find(s => s.id === openCat);
+  if (!sec) {
+    sec = D.sections[0];
+    openCat = sec.id;
+  }
+  if (!Array.isArray(sec.groups) || !sec.groups.length) {
+    sec.groups = [{ id: ZEIN_STORE.uid('g'), title: '', note: '', items: [] }];
+  }
+  let grp = sec.groups.find(g => g.id === openGroup);
+  if (!grp) {
+    grp = sec.groups[0];
+    openGroup = grp.id;
+  }
+}
+
+/* ---------- Auth ---------- */
+function loginUI() {
+  $r.innerHTML = `<div class="login"><div class="login-card">
+    <img src="logo.png" alt="مطعم زين">
+    <h2 style="color:var(--r);margin-bottom:4px;font-weight:900">لوحة تحكم مطعم زين</h2>
+    <p style="color:var(--ink-soft);font-size:14px;margin-bottom:16px">أدخل كلمة المرور لتعديل المنيو والأسعار</p>
+    <input type="password" id="pw" dir="ltr" placeholder="كلمة المرور" onkeydown="if(event.key==='Enter')login()">
+    <button class="btn" id="loginBtn" style="width:100%;margin-top:12px" onclick="login()">تسجيل الدخول</button>
+    <a href="index.html" style="display:inline-block;margin-top:14px;font-size:13px;font-weight:700;color:var(--r);text-decoration:none">← العودة إلى المنيو</a>
+  </div></div>`;
+}
+
+async function login() {
+  const pw = document.getElementById('pw').value;
+  if (!pw) return toast('أدخل كلمة المرور');
+  const btn = document.getElementById('loginBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'جاري التحقق...'; }
+  try {
+    const res = await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'login', password: pw })
+    });
+    const out = await res.json();
+    if (res.ok && out.ok) {
+      sessionStorage.setItem('zein_pass', pw);
+      auth = true;
+      const remote = await ZEIN_STORE.syncRemote();
+      if (remote) {
+        D = remote;
+        syncMode = 'remote';
+        ensureSelections();
+      }
+      draw();
+    } else if (out.error === 'AUTH_NOT_CONFIGURED') {
+      toast('لم يتم ضبط كلمة مرور الأدمن على Cloudflare بعد');
+    } else {
+      toast('كلمة المرور غير صحيحة');
+    }
+  } catch {
+    toast('تعذر الاتصال بالسيرفر، تأكد من النشر على Cloudflare');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'تسجيل الدخول'; }
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem('zein_pass');
+  auth = false;
+  draw();
+}
+
+/* ---------- Shell ---------- */
+function draw() {
+  if (!auth) return loginUI();
+  ensureSelections();
+  const tabs = [
+    ['dash', '📊 نظرة عامة'],
+    ['menu', '🍕 الأصناف والأسعار'],
+    ['cats', '🗂 الأقسام'],
+    ['set', '⚙️ الهوية والواتساب والأمان'],
+    ['data', '💾 نسخ احتياطي']
+  ];
+  $r.innerHTML = `<div class="app">
+    <aside>
+      <img src="logo.png" alt="مطعم زين" class="a-logo">
+      <div class="sep">إدارة المنيو</div>
+      ${tabs.map(([k, l]) => `<a class="${view === k ? 'on' : ''}" onclick="view='${k}';draw()">${l}</a>`).join('')}
+      <div class="sep">روابط</div>
+      <a href="index.html" target="_blank" rel="noopener">👁 معاينة المنيو المباشر</a>
+      <a onclick="logout()">🚪 تسجيل الخروج</a>
+    </aside>
+    <main id="m"></main>
+  </div>`;
+  ({ dash, menu, cats, set, data })[view]();
+}
+
+/* ---------- Overview ---------- */
+function dash() {
+  const items = allItems();
+  const sold = items.filter(i => i.avail === false);
+  const sizedCount = items.filter(i => Array.isArray(i.sizes) && i.sizes.length).length;
+  const avgPrice = items.length
+    ? Math.round(items.reduce((sum, i) => sum + itemBasePrice(i), 0) / items.length)
+    : 0;
+  const r = D.restaurant;
+
+  document.getElementById('m').innerHTML = `
+    <div class="head">
+      <div>
+        <h1>أهلاً بك في لوحة تحكم ${esc(r.name)} 👋</h1>
+        <div class="status-bar" style="margin-top:6px;display:inline-flex">
+          <span class="dot ${syncMode === 'remote' ? '' : 'warn'}"></span>
+          ${syncMode === 'remote' ? 'متصل بالسحابة (Cloudflare KV)' : 'وضع محلي — سيتم المزامنة عند الربط بـ Cloudflare KV'}
+        </div>
+      </div>
+      <a class="btn" href="index.html" target="_blank" rel="noopener">👁 فتح المنيو للمعاينة</a>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>${D.sections.length}</b><span>إجمالي الأقسام</span></div>
+      <div class="stat"><b>${items.length}</b><span>إجمالي الأصناف</span></div>
+      <div class="stat"><b>${sold.length}</b><span>أصناف غير متاحة حالياً</span></div>
+      <div class="stat"><b>${sizedCount}</b><span>أصناف بأحجام متعددة</span></div>
+      <div class="stat"><b>${avgPrice} ${esc(D.currency)}</b><span>متوسط السعر</span></div>
+    </div>
+
+    <div class="card">
+      <h3 style="color:var(--r);margin-bottom:6px">📢 شريط الإعلان أعلى المنيو</h3>
+      <p style="font-size:13.5px;color:var(--ink-soft);margin-bottom:10px">اكتب عرض اليوم أو تنبيهاً ليظهر في الواجهة الرئيسية للمنيو (اتركه فارغاً لإخفائه).</p>
+      <input id="ntText" value="${esc(r.notice)}" placeholder="مثال: عرض اليوم — خصم ١٥٪ على جميع أنواع البيتزا!">
+      <div style="margin-top:12px">
+        <button class="btn" onclick="D.restaurant.notice=document.getElementById('ntText').value.trim();save('تم تحديث الإعلان ✓')">حفظ الإعلان</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="color:var(--r);margin-bottom:8px">الأصناف المتوقفة حالياً (خلصان)</h3>
+      <div>${sold.length
+        ? sold.map(i => `<span class="sold-pill">${esc(i.name)}</span>`).join('')
+        : '<p style="font-size:14px;color:var(--ok);font-weight:700">كل الأصناف متاحة حالياً ✅</p>'
+      }</div>
+    </div>`;
+}
+
+/* ---------- Items & Prices ---------- */
+function menu() {
+  ensureSelections();
+  const sec = D.sections.find(s => s.id === openCat);
+  if (!sec) {
+    document.getElementById('m').innerHTML = `
+      <div class="head"><h1>تعديل الأصناف والأسعار</h1></div>
+      <div class="card"><p>لا توجد أقسام حالياً. اذهب إلى تبويب «الأقسام» لإضافة قسم أولاً.</p></div>`;
+    return;
+  }
+  const grp = sec.groups.find(g => g.id === openGroup) || sec.groups[0];
+  openGroup = grp.id;
+
+  const q = itemSearch.trim().toLowerCase();
+  const shown = grp.items
+    .map((it, idx) => ({ it, idx }))
+    .filter(({ it }) => !q || (it.name + ' ' + (it.note || '') + ' ' + (it.badge || '')).toLowerCase().includes(q));
+
+  const grpIdx = sec.groups.indexOf(grp);
+
+  document.getElementById('m').innerHTML = `
+    <div class="head">
+      <h1>تعديل الأصناف والأسعار</h1>
+      <div class="acts">
+        <button class="btn ghost sm" onclick="addGroup()">+ مجموعة فرعية</button>
+        <button class="btn" onclick="addItem()">+ إضافة صنف جديد</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="grid3" style="margin-bottom:14px">
+        <div>
+          <label class="lbl">اختر القسم</label>
+          <select onchange="openCat=this.value;openGroup='';menu()">
+            ${D.sections.map(s => {
+              const cnt = (s.groups || []).reduce((acc, g) => acc + (g.items || []).length, 0);
+              return `<option value="${s.id}" ${s.id === sec.id ? 'selected' : ''}>${esc(s.title)} (${cnt})</option>`;
+            }).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="lbl">المجموعة الفرعية داخل القسم</label>
+          <select onchange="openGroup=this.value;menu()">
+            ${sec.groups.map((g, i) => `<option value="${g.id}" ${g.id === grp.id ? 'selected' : ''}>${esc(g.title || (i === 0 ? 'الأصناف الرئيسية' : 'مجموعة ' + (i + 1)))} (${g.items.length})</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="lbl">بحث سريع داخل المجموعة</label>
+          <input value="${esc(itemSearch)}" placeholder="ابحث باسم الصنف..." oninput="itemSearch=this.value;menu()">
+        </div>
+      </div>
+
+      <div class="group-bar">
+        <div style="flex:1;min-width:200px">
+          <input value="${esc(grp.title)}" placeholder="عنوان المجموعة الفرعية (اختياري، مثل: اضافات البيتزا / ركن الصواني)" onchange="updGroup('title',this.value)">
+        </div>
+        <div style="flex:1;min-width:200px">
+          <input value="${esc(grp.note)}" placeholder="ملاحظة أسفل المجموعة (اختياري)" onchange="updGroup('note',this.value)">
+        </div>
+        <div class="acts">
+          <button class="btn ghost sm" title="تحريك المجموعة لأعلى" onclick="mvGroup(${grpIdx},-1)">↑</button>
+          <button class="btn ghost sm" title="تحريك المجموعة لأسفل" onclick="mvGroup(${grpIdx},1)">↓</button>
+          ${sec.groups.length > 1 ? `<button class="btn red sm" title="حذف المجموعة" onclick="delGroup(${grpIdx})">حذف المجموعة</button>` : ''}
+        </div>
+      </div>
+
+      ${shown.map(({ it, idx }) => {
+        const hasSizes = Array.isArray(it.sizes) && it.sizes.length > 0;
+        return `
+        <div class="item-card ${it.avail === false ? 'off' : ''}">
+          <div class="item-grid ${hasSizes ? 'has-sizes' : ''}">
+            <input value="${esc(it.name)}" placeholder="اسم الصنف" onchange="updItem('${it.id}','name',this.value)">
+            ${hasSizes ? '' : `<input type="number" dir="ltr" value="${it.price ?? 0}" placeholder="السعر (${esc(D.currency)})" onchange="updItem('${it.id}','price',+this.value)">`}
+            <div class="acts">
+              <label class="sw" title="متاح / خلصان">
+                <input type="checkbox" ${it.avail !== false ? 'checked' : ''} onchange="updItem('${it.id}','avail',this.checked);menu()">
+                <span></span>
+              </label>
+              <button class="btn ghost sm" title="تحريك لأعلى" onclick="mvItem(${idx},-1)">↑</button>
+              <button class="btn ghost sm" title="تحريك لأسفل" onclick="mvItem(${idx},1)">↓</button>
+              <button class="btn red sm" title="حذف الصنف" onclick="delItem('${it.id}')">✕</button>
+            </div>
+          </div>
+
+          <div class="item-sub">
+            <input value="${esc(it.note || '')}" placeholder="وصف / مكونات إضافية (اختياري)" onchange="updItem('${it.id}','note',this.value)">
+            <input value="${esc(it.badge || '')}" placeholder="شارة مميزة (مثل: جديد / الأكثر مبيعاً)" onchange="updItem('${it.id}','badge',this.value)">
+            <button class="btn ghost sm" onclick="toggleSizes('${it.id}')">
+              ${hasSizes ? 'تحويل لسعر واحد' : '+ تفعيل أحجام (صغير/وسط/كبير)'}
+            </button>
+          </div>
+
+          ${hasSizes ? `
+            <div class="sizes-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <span style="font-size:12.5px;font-weight:800;color:var(--r)">الأحجام والأسعار (${esc(D.currency)})</span>
+                <button class="btn ghost sm" onclick="addSize('${it.id}')">+ إضافة حجم</button>
+              </div>
+              ${it.sizes.map((sz, sIdx) => `
+                <div class="size-edit-row">
+                  <input value="${esc(sz.label)}" placeholder="اسم الحجم (مثلاً: صغير)" onchange="updSize('${it.id}',${sIdx},'label',this.value)">
+                  <input type="number" dir="ltr" value="${sz.price}" placeholder="السعر" onchange="updSize('${it.id}',${sIdx},'price',+this.value)">
+                  <button class="btn red sm" title="حذف الحجم" onclick="delSize('${it.id}',${sIdx})">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>`;
+      }).join('') || '<p style="padding:18px;text-align:center;color:var(--ink-soft)">لا توجد أصناف في هذه المجموعة</p>'}
+    </div>`;
+}
+
+function currentSection() {
+  return D.sections.find(s => s.id === openCat);
+}
+function currentGroup() {
+  const sec = currentSection();
+  if (!sec) return null;
+  return sec.groups.find(g => g.id === openGroup) || sec.groups[0];
+}
+function findItem(id) {
+  for (const s of D.sections) {
+    for (const g of s.groups || []) {
+      const found = (g.items || []).find(i => i.id === id);
+      if (found) return found;
+    }
+  }
+}
+
+function updGroup(key, val) {
+  const grp = currentGroup();
+  if (!grp) return;
+  grp[key] = val;
+  save('تم تحديث بيانات المجموعة ✓');
+}
+function addGroup() {
+  const sec = currentSection();
+  if (!sec) return;
+  const g = { id: ZEIN_STORE.uid('g'), title: 'مجموعة جديدة', note: '', items: [] };
+  sec.groups.push(g);
+  openGroup = g.id;
+  save('تمت إضافة مجموعة فرعية ✓');
+  menu();
+}
+function mvGroup(idx, dir) {
+  const sec = currentSection();
+  if (!sec || idx + dir < 0 || idx + dir >= sec.groups.length) return;
+  [sec.groups[idx], sec.groups[idx + dir]] = [sec.groups[idx + dir], sec.groups[idx]];
+  save('تم تغيير ترتيب المجموعة');
+  menu();
+}
+function delGroup(idx) {
+  const sec = currentSection();
+  if (!sec || sec.groups.length <= 1) return;
+  if (!confirm('هل تريد حذف هذه المجموعة بجميع أصنافها؟')) return;
+  sec.groups.splice(idx, 1);
+  openGroup = sec.groups[0]?.id || '';
+  save('تم حذف المجموعة');
+  menu();
+}
+
+function updItem(id, key, val) {
+  const it = findItem(id);
+  if (!it) return;
+  it[key] = val;
+  save();
+}
+function addItem() {
+  const grp = currentGroup();
+  if (!grp) return;
+  grp.items.unshift({
+    id: ZEIN_STORE.uid('i'),
+    name: 'صنف جديد',
+    price: 50,
+    note: '',
+    badge: '',
+    avail: true
+  });
+  save('تمت إضافة الصنف ✓');
+  menu();
+}
+function delItem(id) {
+  if (!confirm('هل تريد حذف هذا الصنف نهائياً؟')) return;
+  const grp = currentGroup();
+  if (!grp) return;
+  grp.items = grp.items.filter(i => i.id !== id);
+  save('تم حذف الصنف');
+  menu();
+}
+function mvItem(idx, dir) {
+  const grp = currentGroup();
+  if (!grp || idx + dir < 0 || idx + dir >= grp.items.length) return;
+  [grp.items[idx], grp.items[idx + dir]] = [grp.items[idx + dir], grp.items[idx]];
+  save('تم تغيير الترتيب');
+  menu();
+}
+
+function toggleSizes(id) {
+  const it = findItem(id);
+  if (!it) return;
+  if (Array.isArray(it.sizes) && it.sizes.length) {
+    it.price = Number(it.sizes[0].price) || 0;
+    delete it.sizes;
+  } else {
+    const base = Number(it.price) || 80;
+    it.sizes = [
+      { label: 'صغير', price: base },
+      { label: 'وسط', price: base + 30 },
+      { label: 'كبير', price: base + 60 }
+    ];
+    delete it.price;
+  }
+  save('تم تحديث نظام الأسعار ✓');
+  menu();
+}
+function addSize(id) {
+  const it = findItem(id);
+  if (!it) return;
+  if (!Array.isArray(it.sizes)) it.sizes = [];
+  it.sizes.push({ label: 'حجم جديد', price: 0 });
+  save('تمت إضافة حجم');
+  menu();
+}
+function updSize(id, idx, key, val) {
+  const it = findItem(id);
+  if (!it || !it.sizes || !it.sizes[idx]) return;
+  it.sizes[idx][key] = val;
+  save();
+}
+function delSize(id, idx) {
+  const it = findItem(id);
+  if (!it || !it.sizes) return;
+  if (it.sizes.length <= 1) {
+    it.price = Number(it.sizes[0]?.price) || 0;
+    delete it.sizes;
+  } else {
+    it.sizes.splice(idx, 1);
+  }
+  save('تم حذف الحجم');
+  menu();
+}
+
+/* ---------- Categories ---------- */
+function cats() {
+  document.getElementById('m').innerHTML = `
+    <div class="head">
+      <h1>إدارة الأقسام وترتيبها</h1>
+      <button class="btn" onclick="addCat()">+ إضافة قسم جديد</button>
+    </div>
+    <div class="card">
+      ${D.sections.map((s, n) => `
+        <div class="cat-row">
+          <input value="${esc(s.title)}" placeholder="اسم القسم" onchange="D.sections[${n}].title=this.value;save()">
+          <input value="${esc(s.note || '')}" placeholder="ملاحظة أسفل القسم (اختياري)" onchange="D.sections[${n}].note=this.value;save()">
+          <label class="sw" title="إظهار / إخفاء القسم">
+            <input type="checkbox" ${s.visible !== false ? 'checked' : ''} onchange="D.sections[${n}].visible=this.checked;save()">
+            <span></span>
+          </label>
+          <div class="acts">
+            <button class="btn ghost sm" onclick="mvCat(${n},-1)">↑</button>
+            <button class="btn ghost sm" onclick="mvCat(${n},1)">↓</button>
+            <button class="btn red sm" onclick="delCat(${n})">✕</button>
+          </div>
+        </div>
+      `).join('') || '<p style="text-align:center;color:var(--ink-soft)">لا توجد أقسام</p>'}
+    </div>`;
+}
+function addCat() {
+  const id = ZEIN_STORE.uid('sec');
+  D.sections.push({
+    id,
+    title: 'قسم جديد',
+    note: '',
+    visible: true,
+    groups: [{ id: ZEIN_STORE.uid('g'), title: '', note: '', items: [] }]
+  });
+  openCat = id;
+  save('تمت إضافة القسم ✓');
+  cats();
+}
+function delCat(n) {
+  if (!confirm('سيتم حذف القسم بجميع أصنافه، هل أنت متأكد؟')) return;
+  D.sections.splice(n, 1);
+  ensureSelections();
+  save('تم حذف القسم');
+  cats();
+}
+function mvCat(n, dir) {
+  const a = D.sections;
+  if (n + dir < 0 || n + dir >= a.length) return;
+  [a[n], a[n + dir]] = [a[n + dir], a[n]];
+  save('تم تغيير الترتيب');
+  cats();
+}
+
+/* ---------- Settings & Security ---------- */
+function set() {
+  const r = D.restaurant;
+  const p1 = r.phones?.[0] || '';
+  const p2 = r.phones?.[1] || '';
+  document.getElementById('m').innerHTML = `
+    <div class="head"><h1>إعدادات الهوية والواتساب والأمان</h1></div>
+
+    <div class="card">
+      <h3 style="color:var(--r);margin-bottom:6px">بيانات المطعم والتواصل</h3>
+      <div class="grid2">
+        <div>
+          <label class="lbl">اسم المطعم</label>
+          <input id="f_name" value="${esc(r.name)}" placeholder="مطعم زين">
+        </div>
+        <div>
+          <label class="lbl">الشعار الترحيبي (Slogan)</label>
+          <input id="f_slogan" value="${esc(r.slogan)}" placeholder="زين الطعم زين اللمة">
+        </div>
+        <div>
+          <label class="lbl">نص التوصيل</label>
+          <input id="f_delivery" value="${esc(r.delivery)}" placeholder="خدمة توصيل ٢٤ ساعة">
+        </div>
+        <div>
+          <label class="lbl">رقم واتساب لاستقبال الطلبات (بكود الدولة بدون +)</label>
+          <input id="f_whatsapp" dir="ltr" value="${esc(r.whatsapp)}" placeholder="201070823703">
+        </div>
+        <div>
+          <label class="lbl">رقم التليفون الأول (يظهر في أسفل المنيو)</label>
+          <input id="f_phone1" dir="ltr" value="${esc(p1)}" placeholder="01070823703">
+        </div>
+        <div>
+          <label class="lbl">رقم التليفون الثاني (اختياري)</label>
+          <input id="f_phone2" dir="ltr" value="${esc(p2)}" placeholder="01133684282">
+        </div>
+        <div>
+          <label class="lbl">العنوان (اختياري)</label>
+          <input id="f_address" value="${esc(r.address || '')}" placeholder="مثال: شارع ...">
+        </div>
+        <div>
+          <label class="lbl">مواعيد العمل (اختياري)</label>
+          <input id="f_hours" value="${esc(r.hours || '')}" placeholder="مثال: يومياً 24 ساعة">
+        </div>
+        <div>
+          <label class="lbl">العملة</label>
+          <input id="f_currency" value="${esc(D.currency || 'جنيه')}" placeholder="جنيه">
+        </div>
+      </div>
+
+      <div style="margin-top:16px;display:flex;align-items:center;gap:12px">
+        <label class="sw"><input type="checkbox" id="f_ordering" ${r.ordering !== false ? 'checked' : ''}><span></span></label>
+        <span style="font-weight:700;font-size:14px">تفعيل سلة الطلبات والإرسال عبر واتساب</span>
+      </div>
+
+      <div style="margin-top:18px">
+        <button class="btn" onclick="saveSettings()">حفظ جميع الإعدادات</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="color:var(--r);margin-bottom:6px">🔒 تغيير كلمة مرور لوحة التحكم</h3>
+      <p style="font-size:13.5px;color:var(--ink-soft);margin-bottom:10px">تُحفظ كلمة المرور مشفّرة بالكامل على السيرفر (Cloudflare KV) ولا تظهر في الكود أو في المنيو نهائياً. يمكنك تغييرها في أي وقت.</p>
+      <div class="grid2">
+        <div>
+          <label class="lbl">كلمة المرور الحالية</label>
+          <input type="password" id="pw_cur" dir="ltr" placeholder="••••••••">
+        </div>
+        <div></div>
+        <div>
+          <label class="lbl">كلمة المرور الجديدة (٦ أحرف على الأقل)</label>
+          <input type="password" id="pw_new" dir="ltr" placeholder="••••••••">
+        </div>
+        <div>
+          <label class="lbl">تأكيد كلمة المرور الجديدة</label>
+          <input type="password" id="pw_conf" dir="ltr" placeholder="••••••••">
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <button class="btn" id="pwBtn" onclick="changePass()">تحديث كلمة المرور</button>
+      </div>
+    </div>`;
+}
+
+function saveSettings() {
+  D.restaurant.name = document.getElementById('f_name').value.trim() || 'مطعم زين';
+  D.restaurant.slogan = document.getElementById('f_slogan').value.trim();
+  D.restaurant.delivery = document.getElementById('f_delivery').value.trim();
+  D.restaurant.whatsapp = document.getElementById('f_whatsapp').value.replace(/[^\d]/g, '');
+  const phones = [
+    document.getElementById('f_phone1').value.trim(),
+    document.getElementById('f_phone2').value.trim()
+  ].filter(Boolean);
+  D.restaurant.phones = phones;
+  D.restaurant.address = document.getElementById('f_address').value.trim();
+  D.restaurant.hours = document.getElementById('f_hours').value.trim();
+  D.restaurant.ordering = document.getElementById('f_ordering').checked;
+  D.currency = document.getElementById('f_currency').value.trim() || 'جنيه';
+  save('تم حفظ الإعدادات ✓');
+}
+
+async function changePass() {
+  const cur = document.getElementById('pw_cur').value;
+  const nw = document.getElementById('pw_new').value;
+  const cf = document.getElementById('pw_conf').value;
+  if (!cur || !nw) return toast('املأ كلمة المرور الحالية والجديدة');
+  if (nw.length < 6) return toast('كلمة المرور الجديدة يجب أن تكون ٦ أحرف على الأقل');
+  if (nw !== cf) return toast('كلمتا المرور غير متطابقتين');
+  const btn = document.getElementById('pwBtn');
+  btn.disabled = true; btn.textContent = 'جاري التحديث...';
+  try {
+    const res = await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'change', currentPassword: cur, newPassword: nw })
+    });
+    const out = await res.json();
+    if (res.ok && out.ok) {
+      sessionStorage.setItem('zein_pass', nw);
+      document.getElementById('pw_cur').value = '';
+      document.getElementById('pw_new').value = '';
+      document.getElementById('pw_conf').value = '';
+      toast('تم تغيير كلمة المرور بنجاح ✓');
+    } else if (out.error === 'INVALID_CURRENT_PASSWORD') {
+      toast('كلمة المرور الحالية غير صحيحة');
+    } else if (out.error === 'KV_NOT_BOUND') {
+      toast('يجب ربط MENU_KV على Cloudflare لتفعيل تغيير كلمة المرور');
+    } else {
+      toast('حدث خطأ أثناء تحديث كلمة المرور');
+    }
+  } catch {
+    toast('تعذر الاتصال بالسيرفر');
+  } finally {
+    btn.disabled = false; btn.textContent = 'تحديث كلمة المرور';
+  }
+}
+
+/* ---------- Backup & Restore ---------- */
+function data() {
+  document.getElementById('m').innerHTML = `
+    <div class="head"><h1>النسخ الاحتياطي واستعادة المنيو</h1></div>
+    <div class="card">
+      <p style="font-size:14.5px;margin-bottom:14px;line-height:1.7">
+        يمكنك تحميل ملف نسخة احتياطية بجميع الأصناف والأسعار والأقسام والإعدادات، أو رفع نسخة سابقة، أو إعادة ضبط المنيو لنسخة مطعم زين الأصلية.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" onclick="exp()">⬇ تحميل نسخة احتياطية (JSON)</button>
+        <button class="btn ghost" onclick="document.getElementById('imp').click()">⬆ استيراد نسخة محفوظة</button>
+        <button class="btn red" onclick="resetMenu()">↺ استعادة المنيو الأصلي</button>
+      </div>
+      <input type="file" id="imp" accept=".json" hidden onchange="imp(this.files[0])">
+    </div>`;
+}
+function exp() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(D, null, 2)], { type: 'application/json' }));
+  a.download = 'zein-menu-backup.json';
+  a.click();
+}
+function imp(file) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      D = ZEIN_STORE.migrate(JSON.parse(r.result));
+      ensureSelections();
+      save('تم استيراد المنيو بنجاح ✓');
+      draw();
+    } catch {
+      toast('الملف غير صالح');
+    }
+  };
+  r.readAsText(file);
+}
+function resetMenu() {
+  if (!confirm('إعادة كل الأصناف والأسعار للنسخة الأصلية لمطعم زين؟')) return;
+  ZEIN_STORE.reset();
+  D = ZEIN_STORE.cloneDefault();
+  ensureSelections();
+  save('تمت استعادة المنيو الأصلي ✓');
+  data();
+}
+
+draw();
+ZEIN_STORE.syncRemote().then(remote => {
+  if (remote) {
+    D = remote;
+    syncMode = 'remote';
+    ensureSelections();
+    draw();
+  }
+});
+</script>
+</body>
+</html>

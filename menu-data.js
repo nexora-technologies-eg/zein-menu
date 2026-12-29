@@ -11,7 +11,11 @@ const MENU_DATA = {
     "phones": [
       "01070823703",
       "01133684282"
-    ]
+    ],
+    "ordering": true,
+    "notice": "",
+    "address": "",
+    "hours": ""
   },
   "currency": "جنيه",
   "sizeLabels": {
@@ -609,4 +613,153 @@ const MENU_DATA = {
       ]
     }
   ]
+};
+
+/* ---------- Shared Storage & Sync Layer (Menu + Admin Dashboard) ---------- */
+const ZEIN_STORE_KEY = "zein_menu_data_v1";
+const ZEIN_SESSION_PASS_KEY = "zein_pass";
+
+const ZEIN_STORE = {
+  uid(prefix = "i") {
+    return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  },
+
+  cloneDefault() {
+    return this.migrate(JSON.parse(JSON.stringify(MENU_DATA)));
+  },
+
+  stripSecrets(d) {
+    if (d && typeof d === "object") {
+      if (d.restaurant && typeof d.restaurant === "object") {
+        delete d.restaurant.adminPass;
+      }
+      if (d.settings && typeof d.settings === "object") {
+        delete d.settings.adminPass;
+      }
+    }
+    return d;
+  },
+
+  migrate(raw) {
+    if (!raw || !Array.isArray(raw.sections)) {
+      return this.cloneDefault();
+    }
+    const d = this.stripSecrets(raw);
+    d.restaurant = Object.assign({}, MENU_DATA.restaurant, d.restaurant || {});
+    if (!Array.isArray(d.restaurant.phones)) {
+      d.restaurant.phones = MENU_DATA.restaurant.phones.slice();
+    }
+    if (d.restaurant.ordering === undefined) d.restaurant.ordering = true;
+    if (typeof d.restaurant.notice !== "string") d.restaurant.notice = "";
+    if (typeof d.restaurant.address !== "string") d.restaurant.address = "";
+    if (typeof d.restaurant.hours !== "string") d.restaurant.hours = "";
+    d.currency = d.currency || MENU_DATA.currency || "جنيه";
+    d.sizeLabels = Object.assign({}, MENU_DATA.sizeLabels, d.sizeLabels || {});
+
+    d.sections = d.sections.map((sec, sIdx) => {
+      const s = Object.assign({}, sec);
+      if (!s.id) s.id = "sec_" + sIdx + "_" + this.uid("s");
+      if (typeof s.title !== "string") s.title = "قسم";
+      if (s.visible === undefined) s.visible = true;
+      if (typeof s.note !== "string") s.note = "";
+
+      let groups = [];
+      if (Array.isArray(s.groups) && s.groups.length) {
+        groups = s.groups;
+      } else {
+        groups = [{ id: s.id + "_g0", title: "", note: "", items: Array.isArray(s.items) ? s.items : [] }];
+      }
+
+      s.groups = groups.map((grp, gIdx) => {
+        const g = Object.assign({}, grp);
+        if (!g.id) g.id = s.id + "_g" + gIdx;
+        if (typeof g.title !== "string") g.title = "";
+        if (typeof g.note !== "string") g.note = "";
+        g.items = (Array.isArray(g.items) ? g.items : []).map((rawItem, iIdx) => {
+          const it = typeof rawItem === "string" ? { name: rawItem, price: 0 } : Object.assign({}, rawItem);
+          if (!it.id) it.id = s.id + "_" + gIdx + "_" + iIdx;
+          if (typeof it.name !== "string") it.name = "";
+          if (typeof it.note !== "string") it.note = "";
+          if (typeof it.badge !== "string") it.badge = "";
+          if (it.avail === undefined) it.avail = true;
+          if (Array.isArray(it.sizes) && it.sizes.length) {
+            it.sizes = it.sizes.map(sz => ({
+              label: String(sz?.label || ""),
+              price: Number(sz?.price) || 0
+            }));
+            delete it.price;
+          } else {
+            it.price = Number(it.price) || 0;
+            delete it.sizes;
+          }
+          return it;
+        });
+        return g;
+      });
+
+      delete s.items;
+      return s;
+    });
+
+    return d;
+  },
+
+  load() {
+    try {
+      const raw = localStorage.getItem(ZEIN_STORE_KEY);
+      if (raw) {
+        const parsed = this.migrate(JSON.parse(raw));
+        localStorage.setItem(ZEIN_STORE_KEY, JSON.stringify(parsed));
+        return parsed;
+      }
+    } catch (e) {}
+    return this.cloneDefault();
+  },
+
+  async syncRemote() {
+    try {
+      const res = await fetch("/api/menu", { cache: "no-store" });
+      if (!res.ok) return null;
+      const d = await res.json();
+      if (d && Array.isArray(d.sections)) {
+        const clean = this.migrate(d);
+        try {
+          localStorage.setItem(ZEIN_STORE_KEY, JSON.stringify(clean));
+        } catch (e) {}
+        return clean;
+      }
+    } catch (e) {}
+    return null;
+  },
+
+  async save(d, pass) {
+    this.stripSecrets(d);
+    try {
+      localStorage.setItem(ZEIN_STORE_KEY, JSON.stringify(d));
+    } catch (e) {}
+    const token =
+      pass ||
+      (typeof sessionStorage !== "undefined" ? sessionStorage.getItem(ZEIN_SESSION_PASS_KEY) : "") ||
+      "";
+    if (!token) return { ok: false, error: "NO_SESSION" };
+    try {
+      const res = await fetch("/api/menu", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-admin-pass": token
+        },
+        body: JSON.stringify(d)
+      });
+      return await res.json();
+    } catch (e) {
+      return { ok: false, error: "NETWORK" };
+    }
+  },
+
+  reset() {
+    try {
+      localStorage.removeItem(ZEIN_STORE_KEY);
+    } catch (e) {}
+  }
 };
