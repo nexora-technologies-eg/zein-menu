@@ -19,10 +19,17 @@
   var heroSloganEl = document.getElementById("heroSlogan");
   var heroDeliveryEl = document.getElementById("heroDelivery");
   var heroMetaEl = document.getElementById("heroMeta");
+  var closedBannerEl = document.getElementById("closedBanner");
   var heroNoticeEl = document.getElementById("heroNotice");
+  var heroTopEl = document.getElementById("heroTop");
   var footerPhonesEl = document.getElementById("footerPhones");
+  var footerSocialEl = document.getElementById("footerSocial");
   var footerDeliveryEl = document.getElementById("footerDelivery");
   var footerSloganEl = document.getElementById("footerSlogan");
+  var feeRowEl = document.getElementById("feeRow");
+  var reviewFeeEl = document.getElementById("reviewFee");
+  var reviewFeeCurEl = document.getElementById("reviewFeeCur");
+  var reviewCurEl = document.getElementById("reviewCur");
   var cartBar = document.getElementById("cartBar");
   var cartCount = document.getElementById("cartCount");
   var cartTotal = document.getElementById("cartTotal");
@@ -134,12 +141,37 @@
   }
 
   function isOrderingEnabled() {
-    return DATA.restaurant && DATA.restaurant.ordering !== false;
+    var r = DATA.restaurant || {};
+    return r.ordering !== false && r.isOpen !== false;
+  }
+
+  function currentDeliveryFee() {
+    var r = DATA.restaurant || {};
+    return cust.mode === "delivery" ? (Number(r.deliveryFee) || 0) : 0;
+  }
+
+  function applyTheme(t) {
+    if (!t || typeof t !== "object") return;
+    var root = document.documentElement;
+    if (t.primary) root.style.setProperty("--red", t.primary);
+    if (t.deep) root.style.setProperty("--red-deep", t.deep);
+    if (t.bg) root.style.setProperty("--bg", t.bg);
+    if (t.soft) {
+      root.style.setProperty("--red-soft", t.soft);
+      root.style.setProperty("--bg-soft", t.soft);
+    }
+    var metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme && t.primary) metaTheme.setAttribute("content", t.primary);
   }
 
   function applyRestaurantMeta() {
     var r = DATA.restaurant || {};
     CURRENCY = DATA.currency || "جنيه";
+    applyTheme(DATA.theme);
+
+    if (reviewCurEl) reviewCurEl.textContent = CURRENCY;
+    if (reviewFeeCurEl) reviewFeeCurEl.textContent = CURRENCY;
+
     if (r.name) {
       document.title = r.name + " | منيو";
       var logo = document.getElementById("heroLogo");
@@ -150,6 +182,14 @@
       heroDeliveryEl.textContent = r.delivery || "";
       heroDeliveryEl.hidden = !r.delivery;
     }
+    if (heroTopEl) {
+      heroTopEl.style.display = r.showInstallBtn === false ? "none" : "";
+    }
+    if (closedBannerEl) {
+      var closed = r.isOpen === false;
+      closedBannerEl.textContent = (r.closedMessage || "المطعم مغلق حالياً").trim();
+      closedBannerEl.hidden = !closed;
+    }
     if (heroMetaEl) {
       var metaParts = [];
       if (r.address && r.address.trim()) metaParts.push(r.address.trim());
@@ -158,10 +198,22 @@
       heroMetaEl.hidden = metaParts.length === 0;
     }
     if (heroNoticeEl) {
-      var notice = (r.notice || "").trim();
+      var notice = r.noticeEnabled !== false ? (r.notice || "").trim() : "";
       heroNoticeEl.textContent = notice;
       heroNoticeEl.hidden = !notice;
     }
+
+    // Delivery / Pickup mode availability
+    var allowDel = r.allowDelivery !== false;
+    var allowPick = r.allowPickup !== false;
+    modeBtns.forEach(function (btn) {
+      var m = btn.dataset.mode;
+      var ok = m === "delivery" ? allowDel : allowPick;
+      btn.hidden = !ok;
+    });
+    if (cust.mode === "delivery" && !allowDel && allowPick) setMode("pickup");
+    if (cust.mode === "pickup" && !allowPick && allowDel) setMode("delivery");
+
     if (footerPhonesEl && Array.isArray(r.phones)) {
       footerPhonesEl.innerHTML = "";
       r.phones.forEach(function (ph) {
@@ -173,6 +225,25 @@
         a.textContent = ph;
         footerPhonesEl.appendChild(a);
       });
+    }
+    if (footerSocialEl) {
+      var soc = r.social || {};
+      var links = [
+        { k: "facebook", label: "فيسبوك" },
+        { k: "instagram", label: "إنستجرام" },
+        { k: "tiktok", label: "تيك توك" },
+        { k: "maps", label: "الموقع على الخريطة" }
+      ].filter(function (x) { return soc[x.k] && String(soc[x.k]).trim(); });
+      footerSocialEl.innerHTML = "";
+      links.forEach(function (x) {
+        var a = document.createElement("a");
+        a.href = String(soc[x.k]).trim();
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = x.label;
+        footerSocialEl.appendChild(a);
+      });
+      footerSocialEl.hidden = links.length === 0;
     }
     if (footerDeliveryEl) {
       footerDeliveryEl.textContent = r.delivery || "";
@@ -595,8 +666,13 @@
       reviewList.appendChild(row);
     });
 
-    var total = totalPrice();
-    reviewTotal.textContent = total;
+    var subtotal = totalPrice();
+    var fee = currentDeliveryFee();
+    if (feeRowEl) {
+      feeRowEl.hidden = fee <= 0;
+      if (reviewFeeEl) reviewFeeEl.textContent = fee;
+    }
+    reviewTotal.textContent = subtotal + fee;
     sendBtn.classList.remove("is-disabled");
     syncSend();
   }
@@ -632,7 +708,13 @@
       lines.push("• " + lineLabel(info, key) + " × " + qty + " = " + (qty * (info.price || 0)) + " " + CURRENCY);
     });
     lines.push("");
-    lines.push("الإجمالي: " + totalPrice() + " " + CURRENCY);
+    var sub = totalPrice();
+    var fee = currentDeliveryFee();
+    if (fee > 0) {
+      lines.push("المجموع: " + sub + " " + CURRENCY);
+      lines.push("رسوم التوصيل: " + fee + " " + CURRENCY);
+    }
+    lines.push("الإجمالي: " + (sub + fee) + " " + CURRENCY);
 
     var text = lines.join("\n");
     return "https://wa.me/" + waNum + "?text=" + encodeURIComponent(text);
@@ -728,6 +810,13 @@
         if (first.scrollIntoView) first.scrollIntoView({ block: "center", behavior: "smooth" });
         first.focus({ preventScroll: true });
       }
+      return;
+    }
+    var minOrder = Number((DATA.restaurant && DATA.restaurant.minOrder) || 0);
+    if (cust.mode === "delivery" && minOrder > 0 && totalPrice() < minOrder) {
+      e.preventDefault();
+      formError.textContent = "الحد الأدنى للطلب للتوصيل هو " + minOrder + " " + CURRENCY;
+      formError.hidden = false;
       return;
     }
     formError.hidden = true;

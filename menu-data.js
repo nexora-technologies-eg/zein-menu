@@ -13,9 +13,29 @@ const MENU_DATA = {
       "01133684282"
     ],
     "ordering": true,
+    "isOpen": true,
+    "closedMessage": "المطعم مغلق حالياً — نسعد باستقبال طلباتكم عند فتح الفرع",
+    "showInstallBtn": true,
+    "noticeEnabled": true,
     "notice": "",
     "address": "",
-    "hours": ""
+    "hours": "",
+    "allowDelivery": true,
+    "allowPickup": true,
+    "deliveryFee": 0,
+    "minOrder": 0,
+    "social": {
+      "facebook": "",
+      "instagram": "",
+      "tiktok": "",
+      "maps": ""
+    }
+  },
+  "theme": {
+    "primary": "#ea580c",
+    "deep": "#c2410c",
+    "bg": "#fffaf5",
+    "soft": "#fff1e6"
   },
   "currency": "جنيه",
   "sizeLabels": {
@@ -651,9 +671,27 @@ const ZEIN_STORE = {
       d.restaurant.phones = MENU_DATA.restaurant.phones.slice();
     }
     if (d.restaurant.ordering === undefined) d.restaurant.ordering = true;
+    if (d.restaurant.isOpen === undefined) d.restaurant.isOpen = true;
+    if (typeof d.restaurant.closedMessage !== "string") {
+      d.restaurant.closedMessage = "المطعم مغلق حالياً — نسعد باستقبال طلباتكم عند فتح الفرع";
+    }
+    if (d.restaurant.showInstallBtn === undefined) d.restaurant.showInstallBtn = true;
+    if (d.restaurant.noticeEnabled === undefined) d.restaurant.noticeEnabled = true;
     if (typeof d.restaurant.notice !== "string") d.restaurant.notice = "";
     if (typeof d.restaurant.address !== "string") d.restaurant.address = "";
     if (typeof d.restaurant.hours !== "string") d.restaurant.hours = "";
+    if (d.restaurant.allowDelivery === undefined) d.restaurant.allowDelivery = true;
+    if (d.restaurant.allowPickup === undefined) d.restaurant.allowPickup = true;
+    d.restaurant.deliveryFee = Number(d.restaurant.deliveryFee) || 0;
+    d.restaurant.minOrder = Number(d.restaurant.minOrder) || 0;
+    d.restaurant.social = Object.assign(
+      { facebook: "", instagram: "", tiktok: "", maps: "" },
+      d.restaurant.social || {}
+    );
+    d.theme = Object.assign(
+      { primary: "#ea580c", deep: "#c2410c", bg: "#fffaf5", soft: "#fff1e6" },
+      d.theme || {}
+    );
     d.currency = d.currency || MENU_DATA.currency || "جنيه";
     d.sizeLabels = Object.assign({}, MENU_DATA.sizeLabels, d.sizeLabels || {});
 

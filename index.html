@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 
@@ -29,6 +29,7 @@
     <p class="hero__slogan" id="heroSlogan">زين الطعم زين اللمة</p>
     <p class="hero__delivery" id="heroDelivery">خدمة توصيل ٢٤ ساعة</p>
     <p class="hero__meta" id="heroMeta" hidden></p>
+    <div class="closed-banner" id="closedBanner" hidden></div>
     <div class="hero__notice" id="heroNotice" hidden></div>
   </div>
 </header>
@@ -43,6 +44,7 @@
     <a class="footer__phone" href="tel:01070823703" dir="ltr">01070823703</a>
     <a class="footer__phone" href="tel:01133684282" dir="ltr">01133684282</a>
   </div>
+  <div class="footer__social" id="footerSocial" hidden></div>
   <p class="footer__delivery" id="footerDelivery">خدمة توصيل ٢٤ ساعة</p>
   <p class="footer__slogan" id="footerSlogan">زين الطعم زين اللمة</p>
 </footer>
@@ -91,9 +93,13 @@
     <div id="reviewList"></div>
   </div>
   <div class="sheet__foot">
+    <div class="sheet__fee-row" id="feeRow" hidden>
+      <span>رسوم التوصيل</span>
+      <span><strong id="reviewFee">0</strong> <span id="reviewFeeCur">جنيه</span></span>
+    </div>
     <div class="sheet__total-row">
       <span>الإجمالي</span>
-      <strong><span id="reviewTotal">0</span> جنيه</strong>
+      <strong><span id="reviewTotal">0</span> <span id="reviewCur">جنيه</span></strong>
     </div>
     <p class="form-error" id="formError" role="alert" hidden></p>
     <a class="send-btn" id="sendOrder" href="#" target="_blank" rel="noopener">إرسال الطلب على واتساب</a>
@@ -101,8 +107,8 @@
   </div>
 </section>
 
-<script src="menu-data.js?v=11"></script>
-<script src="app.js?v=11"></script>
-<script src="pwa.js?v=11"></script>
+<script src="menu-data.js?v=12"></script>
+<script src="app.js?v=12"></script>
+<script src="pwa.js?v=12"></script>
 </body>
 </html>

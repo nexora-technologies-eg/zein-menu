@@ -34,7 +34,7 @@ button{cursor:pointer}
 input,select,textarea{
   font-size:14px;
   font-weight:600;
-  border:1.5px solid #dfd4c5;
+  border:1.5px solid #e6d5c5;
   border-radius:11px;
   padding:9px 12px;
   width:100%;
@@ -42,6 +42,7 @@ input,select,textarea{
   background:#fff;
   outline:none;
 }
+input[type="color"]{padding:3px;height:42px;cursor:pointer}
 input:focus,select:focus,textarea:focus{border-color:var(--r)}
 textarea{resize:vertical}
 
@@ -82,7 +83,7 @@ textarea{resize:vertical}
   padding:34px 28px;
   width:min(390px,100%);
   text-align:center;
-  box-shadow:0 18px 46px rgba(40,8,10,.34);
+  box-shadow:0 18px 46px rgba(40,14,6,.3);
 }
 .login-card img{
   width:155px;
@@ -97,7 +98,7 @@ textarea{resize:vertical}
 /* App Shell */
 .app{
   display:grid;
-  grid-template-columns:258px 1fr;
+  grid-template-columns:264px 1fr;
   min-height:100vh;
 }
 aside{
@@ -128,14 +129,14 @@ aside a{
   color:#fff;
   text-decoration:none;
   font-weight:700;
-  font-size:14.5px;
+  font-size:14.2px;
   cursor:pointer;
-  opacity:.88;
+  opacity:.9;
 }
-aside a.on,aside a:hover{background:rgba(255,255,255,.16);opacity:1}
-aside .sep{font-size:11px;font-weight:800;opacity:.62;margin:14px 12px 4px}
+aside a.on,aside a:hover{background:rgba(255,255,255,.18);opacity:1}
+aside .sep{font-size:11px;font-weight:800;opacity:.65;margin:14px 12px 4px}
 
-main{padding:26px;max-width:1120px;width:100%}
+main{padding:26px;max-width:1160px;width:100%}
 .head{
   display:flex;
   justify-content:space-between;
@@ -144,18 +145,18 @@ main{padding:26px;max-width:1120px;width:100%}
   flex-wrap:wrap;
   margin-bottom:18px;
 }
-.head h1{font-size:26px;font-weight:900;color:var(--r)}
+.head h1{font-size:25px;font-weight:900;color:var(--r)}
 .card{
   background:var(--card);
   border:1px solid var(--line);
   border-radius:20px;
   padding:20px;
-  box-shadow:0 3px 16px rgba(58,28,20,.06);
+  box-shadow:0 3px 16px rgba(124,45,18,.06);
   margin-bottom:16px;
 }
 .stats{
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
   gap:12px;
   margin-bottom:16px;
 }
@@ -163,29 +164,27 @@ main{padding:26px;max-width:1120px;width:100%}
   background:var(--card);
   border:1px solid var(--line);
   border-radius:18px;
-  padding:16px 18px;
-  box-shadow:0 3px 14px rgba(58,28,20,.05);
+  padding:15px 18px;
+  box-shadow:0 3px 14px rgba(124,45,18,.05);
 }
-.stat b{font-size:30px;font-weight:900;color:var(--r);display:block;line-height:1.15}
-.stat span{font-size:13px;font-weight:700;color:var(--ink-soft)}
+.stat b{font-size:28px;font-weight:900;color:var(--r);display:block;line-height:1.15}
+.stat span{font-size:12.5px;font-weight:700;color:var(--ink-soft)}
 
 .item-card{
-  border:1.5px solid #eadfd1;
+  border:1.5px solid #eddccf;
   border-radius:16px;
   padding:14px;
   margin-bottom:12px;
   background:#fffdf9;
 }
-.item-card.off{opacity:.68;background:#f4efe8}
+.item-card.off{opacity:.72;background:#f5efe9}
 .item-grid{
   display:grid;
   grid-template-columns:1.8fr 130px auto;
   gap:8px;
   align-items:center;
 }
-.item-grid.has-sizes{
-  grid-template-columns:1fr auto;
-}
+.item-grid.has-sizes{grid-template-columns:1fr auto}
 .item-sub{
   display:grid;
   grid-template-columns:1.4fr 1fr auto;
@@ -193,11 +192,28 @@ main{padding:26px;max-width:1120px;width:100%}
   margin-top:8px;
   align-items:center;
 }
+.badge-presets{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+.chip-btn{
+  border:1px solid #e6d5c5;
+  background:#fff;
+  color:var(--ink-soft);
+  border-radius:999px;
+  padding:3px 10px;
+  font-size:11.5px;
+  font-weight:800;
+}
+.chip-btn:hover{border-color:var(--r);color:var(--r);background:var(--r-soft)}
+
 .sizes-box{
   margin-top:10px;
   padding:10px 12px;
   background:var(--bg);
-  border:1px dashed #d7c9b6;
+  border:1px dashed #d8c2b0;
   border-radius:12px;
 }
 .size-edit-row{
@@ -212,10 +228,19 @@ main{padding:26px;max-width:1120px;width:100%}
 
 .sw{position:relative;width:44px;height:24px;flex:none;display:inline-block}
 .sw input{display:none}
-.sw span{position:absolute;inset:0;background:#d2c6b7;border-radius:99px;transition:.2s}
+.sw span{position:absolute;inset:0;background:#d6c6b8;border-radius:99px;transition:.2s}
 .sw span:before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
 .sw input:checked+span{background:var(--ok)}
 .sw input:checked+span:before{transform:translateX(20px)}
+
+.toggle-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:10px;
+  font-weight:700;
+  font-size:14px;
+}
 
 .cat-row{
   display:grid;
@@ -223,7 +248,7 @@ main{padding:26px;max-width:1120px;width:100%}
   gap:8px;
   align-items:center;
   padding:12px 0;
-  border-bottom:1px solid #ede5d9;
+  border-bottom:1px solid #f0e4d9;
 }
 .cat-row:last-child{border-bottom:0}
 .group-bar{
@@ -233,17 +258,33 @@ main{padding:26px;max-width:1120px;width:100%}
   gap:10px;
   flex-wrap:wrap;
   background:var(--r-soft);
-  border:1px solid #ead1cc;
+  border:1px solid #f1d4be;
   border-radius:14px;
   padding:10px 14px;
   margin-bottom:12px;
 }
+.bulk-bar{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:10px 14px;
+  border-radius:14px;
+  background:#fff8f1;
+  border:1px solid var(--line);
+  margin-bottom:12px;
+  font-size:13px;
+  font-weight:700;
+  color:var(--ink-soft);
+}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 label.lbl{font-size:12.5px;font-weight:800;color:var(--ink-soft);display:block;margin:10px 0 4px}
-.hint{font-size:12.5px;color:var(--ink-soft);margin-top:4px}
 .sold-pill{
-  display:inline-block;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
   background:#fee2e2;
   color:var(--bad);
   font-size:12.5px;
@@ -251,6 +292,15 @@ label.lbl{font-size:12.5px;font-weight:800;color:var(--ink-soft);display:block;m
   padding:4px 10px;
   border-radius:999px;
   margin:3px;
+}
+.sold-pill button{
+  border:0;
+  background:#fff;
+  color:var(--ok);
+  border-radius:999px;
+  font-size:11px;
+  font-weight:900;
+  padding:2px 7px;
 }
 .status-bar{
   display:flex;
@@ -266,6 +316,61 @@ label.lbl{font-size:12.5px;font-weight:800;color:var(--ink-soft);display:block;m
 }
 .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
 .dot.warn{background:var(--warn)}
+
+.presets-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  gap:10px;
+  margin-bottom:14px;
+}
+.preset-card{
+  border:2px solid var(--line);
+  border-radius:14px;
+  padding:10px;
+  background:#fff;
+  text-align:center;
+  cursor:pointer;
+}
+.preset-card:hover{border-color:var(--r)}
+.preset-swatch{
+  height:36px;
+  border-radius:10px;
+  margin-bottom:6px;
+}
+.theme-preview{
+  border-radius:18px;
+  overflow:hidden;
+  border:1px solid var(--line);
+  margin-top:14px;
+}
+.tp-hero{
+  padding:18px;
+  color:#fff;
+  text-align:center;
+  font-weight:900;
+}
+.tp-body{
+  padding:16px;
+  display:flex;
+  justify-content:center;
+}
+.tp-card{
+  background:#fff;
+  border-radius:14px;
+  padding:12px 16px;
+  width:min(260px,100%);
+  box-shadow:0 3px 12px rgba(0,0,0,.07);
+}
+.tp-btn{
+  display:block;
+  margin-top:8px;
+  padding:8px;
+  border-radius:9px;
+  color:#fff;
+  text-align:center;
+  font-weight:800;
+  font-size:13px;
+}
 
 .toast{
   position:fixed;
@@ -288,8 +393,8 @@ label.lbl{font-size:12.5px;font-weight:800;color:var(--ink-soft);display:block;m
   .app{grid-template-columns:1fr}
   aside{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:10px}
   aside .a-logo,aside .sep{display:none}
-  aside a{white-space:nowrap;font-size:13.5px;padding:9px 12px}
-  .item-grid,.item-grid.has-sizes,.item-sub,.cat-row,.grid2,.grid3,.size-edit-row{grid-template-columns:1fr}
+  aside a{white-space:nowrap;font-size:13.2px;padding:9px 11px}
+  .item-grid,.item-grid.has-sizes,.item-sub,.cat-row,.grid2,.grid3,.grid4,.size-edit-row{grid-template-columns:1fr}
   main{padding:14px}
 }
 </style>
@@ -298,7 +403,7 @@ label.lbl{font-size:12.5px;font-weight:800;color:var(--ink-soft);display:block;m
 <div id="root"></div>
 <div class="toast" id="toast"></div>
 
-<script src="menu-data.js?v=10"></script>
+<script src="menu-data.js?v=12"></script>
 <script>
 let D = ZEIN_STORE.load();
 let view = 'dash';
@@ -306,7 +411,17 @@ let auth = Boolean(sessionStorage.getItem('zein_pass'));
 let openCat = D.sections[0]?.id || '';
 let openGroup = D.sections[0]?.groups?.[0]?.id || '';
 let itemSearch = '';
-let syncMode = 'local'; // 'remote' | 'local'
+let availFilter = 'all'; // 'all' | 'on' | 'off'
+let syncMode = 'local';
+
+const THEME_PRESETS = [
+  { name: 'برتقالي زين', primary: '#ea580c', deep: '#c2410c', bg: '#fffaf5', soft: '#fff1e6' },
+  { name: 'أحمر كلاسيكي', primary: '#8e1c22', deep: '#6f1216', bg: '#f8f4ed', soft: '#f6e9e6' },
+  { name: 'عنبر ذهبي', primary: '#d97706', deep: '#b45309', bg: '#fffbeb', soft: '#fef3c7' },
+  { name: 'أخضر زيتوني', primary: '#15803d', deep: '#166534', bg: '#f6fbf7', soft: '#e8f5ec' },
+  { name: 'أزرق بحري', primary: '#1d4ed8', deep: '#1e3a8a', bg: '#f4f7fe', soft: '#e6eeff' },
+  { name: 'أسود فاخر', primary: '#27272a', deep: '#18181b', bg: '#f7f7f8', soft: '#ececef' }
+];
 
 const $r = document.getElementById('root');
 const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
@@ -328,7 +443,7 @@ async function save(msg = 'تم الحفظ ومزامنة المنيو ✓') {
   }
   if (res && res.ok === false && res.error === 'KV_NOT_BOUND') {
     syncMode = 'local';
-    toast('تم الحفظ محلياً فقط (اربط MENU_KV على Cloudflare للمزامنة)');
+    toast('تم الحفظ محلياً فقط (اربط MENU_KV على Cloudflare)');
     return;
   }
   if (res && res.ok === false && res.error === 'NETWORK') {
@@ -345,8 +460,7 @@ function allItems() {
 
 function itemBasePrice(it) {
   if (Array.isArray(it.sizes) && it.sizes.length) {
-    const prices = it.sizes.map(sz => Number(sz.price) || 0);
-    return Math.min(...prices);
+    return Math.min(...it.sizes.map(sz => Number(sz.price) || 0));
   }
   return Number(it.price) || 0;
 }
@@ -377,7 +491,7 @@ function loginUI() {
   $r.innerHTML = `<div class="login"><div class="login-card">
     <img src="logo.png" alt="مطعم زين">
     <h2 style="color:var(--r);margin-bottom:4px;font-weight:900">لوحة تحكم مطعم زين</h2>
-    <p style="color:var(--ink-soft);font-size:14px;margin-bottom:16px">أدخل كلمة المرور لتعديل المنيو والأسعار</p>
+    <p style="color:var(--ink-soft);font-size:14px;margin-bottom:16px">أدخل كلمة المرور لإدارة المنيو بالكامل</p>
     <input type="password" id="pw" dir="ltr" placeholder="كلمة المرور" onkeydown="if(event.key==='Enter')login()">
     <button class="btn" id="loginBtn" style="width:100%;margin-top:12px" onclick="login()">تسجيل الدخول</button>
     <a href="index.html" style="display:inline-block;margin-top:14px;font-size:13px;font-weight:700;color:var(--r);text-decoration:none">← العودة إلى المنيو</a>
@@ -432,7 +546,8 @@ function draw() {
     ['dash', '📊 نظرة عامة'],
     ['menu', '🍕 الأصناف والأسعار'],
     ['cats', '🗂 الأقسام'],
-    ['set', '⚙️ الهوية والواتساب والأمان'],
+    ['theme', '🎨 المظهر والألوان'],
+    ['set', '⚙️ الهوية والطلب والأمان'],
     ['data', '💾 نسخ احتياطي']
   ];
   $r.innerHTML = `<div class="app">
@@ -446,13 +561,14 @@ function draw() {
     </aside>
     <main id="m"></main>
   </div>`;
-  ({ dash, menu, cats, set, data })[view]();
+  ({ dash, menu, cats, theme, set, data })[view]();
 }
 
 /* ---------- Overview ---------- */
 function dash() {
   const items = allItems();
   const sold = items.filter(i => i.avail === false);
+  const availCount = items.length - sold.length;
   const sizedCount = items.filter(i => Array.isArray(i.sizes) && i.sizes.length).length;
   const avgPrice = items.length
     ? Math.round(items.reduce((sum, i) => sum + itemBasePrice(i), 0) / items.length)
@@ -462,10 +578,10 @@ function dash() {
   document.getElementById('m').innerHTML = `
     <div class="head">
       <div>
-        <h1>أهلاً بك في لوحة تحكم ${esc(r.name)} 👋</h1>
+        <h1>لوحة تحكم ${esc(r.name)} 👋</h1>
         <div class="status-bar" style="margin-top:6px;display:inline-flex">
           <span class="dot ${syncMode === 'remote' ? '' : 'warn'}"></span>
-          ${syncMode === 'remote' ? 'متصل بالسحابة (Cloudflare KV)' : 'وضع محلي — سيتم المزامنة عند الربط بـ Cloudflare KV'}
+          ${syncMode === 'remote' ? 'متصل بالسحابة (Cloudflare KV)' : 'جاهز للمزامنة — اضغط حفظ لتخزين النسخة على Cloudflare KV'}
         </div>
       </div>
       <a class="btn" href="index.html" target="_blank" rel="noopener">👁 فتح المنيو للمعاينة</a>
@@ -474,14 +590,37 @@ function dash() {
     <div class="stats">
       <div class="stat"><b>${D.sections.length}</b><span>إجمالي الأقسام</span></div>
       <div class="stat"><b>${items.length}</b><span>إجمالي الأصناف</span></div>
-      <div class="stat"><b>${sold.length}</b><span>أصناف غير متاحة حالياً</span></div>
-      <div class="stat"><b>${sizedCount}</b><span>أصناف بأحجام متعددة</span></div>
+      <div class="stat"><b style="color:var(--ok)">${availCount}</b><span>متاح حالياً</span></div>
+      <div class="stat"><b style="color:${sold.length ? 'var(--bad)' : 'var(--r)'}">${sold.length}</b><span>خلصان حالياً</span></div>
+      <div class="stat"><b>${sizedCount}</b><span>بأحجام متعددة</span></div>
       <div class="stat"><b>${avgPrice} ${esc(D.currency)}</b><span>متوسط السعر</span></div>
     </div>
 
     <div class="card">
+      <h3 style="color:var(--r);margin-bottom:6px">🟢 حالة المطعم (مفتوح / مغلق مؤقتاً)</h3>
+      <div class="toggle-row" style="margin-bottom:10px">
+        <label class="sw">
+          <input type="checkbox" id="openToggle" ${r.isOpen !== false ? 'checked' : ''} onchange="D.restaurant.isOpen=this.checked;save(this.checked?'المطعم مفتوح لاستقبال الطلبات ✓':'تم تفعيل وضع الإغلاق المؤقت')">
+          <span></span>
+        </label>
+        <span>${r.isOpen !== false ? 'المطعم مفتوح الآن ويستقبل الطلبات' : 'المطعم مغلق مؤقتاً (المنيو للعرض فقط)'}</span>
+      </div>
+      <label class="lbl">رسالة الإغلاق المؤقت</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="closedMsg" style="flex:1;min-width:220px" value="${esc(r.closedMessage || '')}" placeholder="المطعم مغلق حالياً — نفتح قريباً">
+        <button class="btn ghost" onclick="D.restaurant.closedMessage=document.getElementById('closedMsg').value.trim();save('تم حفظ رسالة الإغلاق ✓')">حفظ الرسالة</button>
+      </div>
+    </div>
+
+    <div class="card">
       <h3 style="color:var(--r);margin-bottom:6px">📢 شريط الإعلان أعلى المنيو</h3>
-      <p style="font-size:13.5px;color:var(--ink-soft);margin-bottom:10px">اكتب عرض اليوم أو تنبيهاً ليظهر في الواجهة الرئيسية للمنيو (اتركه فارغاً لإخفائه).</p>
+      <div class="toggle-row" style="margin-bottom:10px">
+        <label class="sw">
+          <input type="checkbox" ${r.noticeEnabled !== false ? 'checked' : ''} onchange="D.restaurant.noticeEnabled=this.checked;save('تم تحديث حالة الإعلان ✓')">
+          <span></span>
+        </label>
+        <span>إظهار شريط الإعلان للزباين</span>
+      </div>
       <input id="ntText" value="${esc(r.notice)}" placeholder="مثال: عرض اليوم — خصم ١٥٪ على جميع أنواع البيتزا!">
       <div style="margin-top:12px">
         <button class="btn" onclick="D.restaurant.notice=document.getElementById('ntText').value.trim();save('تم تحديث الإعلان ✓')">حفظ الإعلان</button>
@@ -491,10 +630,18 @@ function dash() {
     <div class="card">
       <h3 style="color:var(--r);margin-bottom:8px">الأصناف المتوقفة حالياً (خلصان)</h3>
       <div>${sold.length
-        ? sold.map(i => `<span class="sold-pill">${esc(i.name)}</span>`).join('')
+        ? sold.map(i => `<span class="sold-pill">${esc(i.name)} <button title="إرجاع للمتاح" onclick="restoreItem('${i.id}')">متاح ✓</button></span>`).join('')
         : '<p style="font-size:14px;color:var(--ok);font-weight:700">كل الأصناف متاحة حالياً ✅</p>'
       }</div>
     </div>`;
+}
+
+function restoreItem(id) {
+  const it = findItem(id);
+  if (!it) return;
+  it.avail = true;
+  save('تم إعادة الصنف للمتاح ✓');
+  dash();
 }
 
 /* ---------- Items & Prices ---------- */
@@ -513,7 +660,12 @@ function menu() {
   const q = itemSearch.trim().toLowerCase();
   const shown = grp.items
     .map((it, idx) => ({ it, idx }))
-    .filter(({ it }) => !q || (it.name + ' ' + (it.note || '') + ' ' + (it.badge || '')).toLowerCase().includes(q));
+    .filter(({ it }) => {
+      if (availFilter === 'on' && it.avail === false) return false;
+      if (availFilter === 'off' && it.avail !== false) return false;
+      if (!q) return true;
+      return (it.name + ' ' + (it.note || '') + ' ' + (it.badge || '')).toLowerCase().includes(q);
+    });
 
   const grpIdx = sec.groups.indexOf(grp);
 
@@ -527,7 +679,7 @@ function menu() {
     </div>
 
     <div class="card">
-      <div class="grid3" style="margin-bottom:14px">
+      <div class="grid4" style="margin-bottom:12px">
         <div>
           <label class="lbl">اختر القسم</label>
           <select onchange="openCat=this.value;openGroup='';menu()">
@@ -538,28 +690,45 @@ function menu() {
           </select>
         </div>
         <div>
-          <label class="lbl">المجموعة الفرعية داخل القسم</label>
+          <label class="lbl">المجموعة الفرعية</label>
           <select onchange="openGroup=this.value;menu()">
             ${sec.groups.map((g, i) => `<option value="${g.id}" ${g.id === grp.id ? 'selected' : ''}>${esc(g.title || (i === 0 ? 'الأصناف الرئيسية' : 'مجموعة ' + (i + 1)))} (${g.items.length})</option>`).join('')}
           </select>
         </div>
         <div>
-          <label class="lbl">بحث سريع داخل المجموعة</label>
-          <input value="${esc(itemSearch)}" placeholder="ابحث باسم الصنف..." oninput="itemSearch=this.value;menu()">
+          <label class="lbl">تصفية الحالة</label>
+          <select onchange="availFilter=this.value;menu()">
+            <option value="all" ${availFilter === 'all' ? 'selected' : ''}>كل الأصناف</option>
+            <option value="on" ${availFilter === 'on' ? 'selected' : ''}>المتاحة فقط</option>
+            <option value="off" ${availFilter === 'off' ? 'selected' : ''}>الخلصانة فقط</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">بحث سريع</label>
+          <input value="${esc(itemSearch)}" placeholder="ابحث بالاسم..." oninput="itemSearch=this.value;menu()">
         </div>
       </div>
 
+      <div class="bulk-bar">
+        <span>تعديل أسعار القسم بالكامل (${esc(sec.title)}):</span>
+        <button class="btn ghost sm" onclick="bulkPrice('add', 5)">+5 ${esc(D.currency)}</button>
+        <button class="btn ghost sm" onclick="bulkPrice('add', 10)">+10 ${esc(D.currency)}</button>
+        <button class="btn ghost sm" onclick="bulkPrice('add', -5)">-5 ${esc(D.currency)}</button>
+        <button class="btn ghost sm" onclick="bulkPrice('pct', 10)">+10%</button>
+        <button class="btn ghost sm" onclick="bulkPrice('pct', -10)">-10%</button>
+      </div>
+
       <div class="group-bar">
-        <div style="flex:1;min-width:200px">
-          <input value="${esc(grp.title)}" placeholder="عنوان المجموعة الفرعية (اختياري، مثل: اضافات البيتزا / ركن الصواني)" onchange="updGroup('title',this.value)">
+        <div style="flex:1;min-width:190px">
+          <input value="${esc(grp.title)}" placeholder="عنوان المجموعة الفرعية (اختياري)" onchange="updGroup('title',this.value)">
         </div>
-        <div style="flex:1;min-width:200px">
+        <div style="flex:1;min-width:190px">
           <input value="${esc(grp.note)}" placeholder="ملاحظة أسفل المجموعة (اختياري)" onchange="updGroup('note',this.value)">
         </div>
         <div class="acts">
-          <button class="btn ghost sm" title="تحريك المجموعة لأعلى" onclick="mvGroup(${grpIdx},-1)">↑</button>
-          <button class="btn ghost sm" title="تحريك المجموعة لأسفل" onclick="mvGroup(${grpIdx},1)">↓</button>
-          ${sec.groups.length > 1 ? `<button class="btn red sm" title="حذف المجموعة" onclick="delGroup(${grpIdx})">حذف المجموعة</button>` : ''}
+          <button class="btn ghost sm" title="تحريك لأعلى" onclick="mvGroup(${grpIdx},-1)">↑</button>
+          <button class="btn ghost sm" title="تحريك لأسفل" onclick="mvGroup(${grpIdx},1)">↓</button>
+          ${sec.groups.length > 1 ? `<button class="btn red sm" onclick="delGroup(${grpIdx})">حذف المجموعة</button>` : ''}
         </div>
       </div>
 
@@ -569,24 +738,31 @@ function menu() {
         <div class="item-card ${it.avail === false ? 'off' : ''}">
           <div class="item-grid ${hasSizes ? 'has-sizes' : ''}">
             <input value="${esc(it.name)}" placeholder="اسم الصنف" onchange="updItem('${it.id}','name',this.value)">
-            ${hasSizes ? '' : `<input type="number" dir="ltr" value="${it.price ?? 0}" placeholder="السعر (${esc(D.currency)})" onchange="updItem('${it.id}','price',+this.value)">`}
+            ${hasSizes ? '' : `<input type="number" dir="ltr" value="${it.price ?? 0}" placeholder="السعر" onchange="updItem('${it.id}','price',+this.value)">`}
             <div class="acts">
               <label class="sw" title="متاح / خلصان">
                 <input type="checkbox" ${it.avail !== false ? 'checked' : ''} onchange="updItem('${it.id}','avail',this.checked);menu()">
                 <span></span>
               </label>
-              <button class="btn ghost sm" title="تحريك لأعلى" onclick="mvItem(${idx},-1)">↑</button>
-              <button class="btn ghost sm" title="تحريك لأسفل" onclick="mvItem(${idx},1)">↓</button>
-              <button class="btn red sm" title="حذف الصنف" onclick="delItem('${it.id}')">✕</button>
+              <button class="btn ghost sm" title="نسخ الصنف" onclick="dupItem('${it.id}')">نسخ</button>
+              <button class="btn ghost sm" title="لأعلى" onclick="mvItem(${idx},-1)">↑</button>
+              <button class="btn ghost sm" title="لأسفل" onclick="mvItem(${idx},1)">↓</button>
+              <button class="btn red sm" title="حذف" onclick="delItem('${it.id}')">✕</button>
             </div>
           </div>
 
           <div class="item-sub">
             <input value="${esc(it.note || '')}" placeholder="وصف / مكونات إضافية (اختياري)" onchange="updItem('${it.id}','note',this.value)">
-            <input value="${esc(it.badge || '')}" placeholder="شارة مميزة (مثل: جديد / الأكثر مبيعاً)" onchange="updItem('${it.id}','badge',this.value)">
+            <input value="${esc(it.badge || '')}" placeholder="شارة مميزة (اختياري)" onchange="updItem('${it.id}','badge',this.value)">
             <button class="btn ghost sm" onclick="toggleSizes('${it.id}')">
-              ${hasSizes ? 'تحويل لسعر واحد' : '+ تفعيل أحجام (صغير/وسط/كبير)'}
+              ${hasSizes ? 'تحويل لسعر واحد' : '+ أحجام متعددة'}
             </button>
+          </div>
+          <div class="badge-presets">
+            ${['الأكثر مبيعاً', 'جديد', 'عرض خاص', 'حار 🌶'].map(b =>
+              `<button type="button" class="chip-btn" onclick="updItem('${it.id}','badge','${b}');menu()">${b}</button>`
+            ).join('')}
+            ${it.badge ? `<button type="button" class="chip-btn" onclick="updItem('${it.id}','badge','');menu()">مسح الشارة</button>` : ''}
           </div>
 
           ${hasSizes ? `
@@ -597,21 +773,38 @@ function menu() {
               </div>
               ${it.sizes.map((sz, sIdx) => `
                 <div class="size-edit-row">
-                  <input value="${esc(sz.label)}" placeholder="اسم الحجم (مثلاً: صغير)" onchange="updSize('${it.id}',${sIdx},'label',this.value)">
+                  <input value="${esc(sz.label)}" placeholder="اسم الحجم" onchange="updSize('${it.id}',${sIdx},'label',this.value)">
                   <input type="number" dir="ltr" value="${sz.price}" placeholder="السعر" onchange="updSize('${it.id}',${sIdx},'price',+this.value)">
-                  <button class="btn red sm" title="حذف الحجم" onclick="delSize('${it.id}',${sIdx})">✕</button>
+                  <button class="btn red sm" onclick="delSize('${it.id}',${sIdx})">✕</button>
                 </div>
               `).join('')}
             </div>
           ` : ''}
         </div>`;
-      }).join('') || '<p style="padding:18px;text-align:center;color:var(--ink-soft)">لا توجد أصناف في هذه المجموعة</p>'}
+      }).join('') || '<p style="padding:18px;text-align:center;color:var(--ink-soft)">لا توجد أصناف مطابقة</p>'}
     </div>`;
 }
 
-function currentSection() {
-  return D.sections.find(s => s.id === openCat);
+function bulkPrice(type, val) {
+  const sec = currentSection();
+  if (!sec) return;
+  const label = type === 'pct' ? `${val > 0 ? '+' : ''}${val}%` : `${val > 0 ? '+' : ''}${val} ${D.currency}`;
+  if (!confirm(`تعديل أسعار كل الأصناف في قسم «${sec.title}» بمقدار (${label})؟`)) return;
+  const calc = p => Math.max(0, Math.round(type === 'pct' ? p * (1 + val / 100) : p + val));
+  (sec.groups || []).forEach(g => {
+    (g.items || []).forEach(it => {
+      if (Array.isArray(it.sizes) && it.sizes.length) {
+        it.sizes.forEach(sz => { sz.price = calc(Number(sz.price) || 0); });
+      } else {
+        it.price = calc(Number(it.price) || 0);
+      }
+    });
+  });
+  save(`تم تعديل أسعار القسم (${label}) ✓`);
+  menu();
 }
+
+function currentSection() { return D.sections.find(s => s.id === openCat); }
 function currentGroup() {
   const sec = currentSection();
   if (!sec) return null;
@@ -626,117 +819,73 @@ function findItem(id) {
   }
 }
 
-function updGroup(key, val) {
-  const grp = currentGroup();
-  if (!grp) return;
-  grp[key] = val;
-  save('تم تحديث بيانات المجموعة ✓');
-}
+function updGroup(key, val) { const grp = currentGroup(); if (!grp) return; grp[key] = val; save('تم تحديث المجموعة ✓'); }
 function addGroup() {
-  const sec = currentSection();
-  if (!sec) return;
+  const sec = currentSection(); if (!sec) return;
   const g = { id: ZEIN_STORE.uid('g'), title: 'مجموعة جديدة', note: '', items: [] };
-  sec.groups.push(g);
-  openGroup = g.id;
-  save('تمت إضافة مجموعة فرعية ✓');
-  menu();
+  sec.groups.push(g); openGroup = g.id; save('تمت إضافة مجموعة فرعية ✓'); menu();
 }
 function mvGroup(idx, dir) {
-  const sec = currentSection();
-  if (!sec || idx + dir < 0 || idx + dir >= sec.groups.length) return;
+  const sec = currentSection(); if (!sec || idx + dir < 0 || idx + dir >= sec.groups.length) return;
   [sec.groups[idx], sec.groups[idx + dir]] = [sec.groups[idx + dir], sec.groups[idx]];
-  save('تم تغيير ترتيب المجموعة');
-  menu();
+  save('تم تغيير الترتيب'); menu();
 }
 function delGroup(idx) {
-  const sec = currentSection();
-  if (!sec || sec.groups.length <= 1) return;
-  if (!confirm('هل تريد حذف هذه المجموعة بجميع أصنافها؟')) return;
-  sec.groups.splice(idx, 1);
-  openGroup = sec.groups[0]?.id || '';
-  save('تم حذف المجموعة');
-  menu();
+  const sec = currentSection(); if (!sec || sec.groups.length <= 1) return;
+  if (!confirm('حذف المجموعة بجميع أصنافها؟')) return;
+  sec.groups.splice(idx, 1); openGroup = sec.groups[0]?.id || ''; save('تم الحذف'); menu();
 }
 
-function updItem(id, key, val) {
-  const it = findItem(id);
-  if (!it) return;
-  it[key] = val;
-  save();
-}
+function updItem(id, key, val) { const it = findItem(id); if (!it) return; it[key] = val; save(); }
 function addItem() {
-  const grp = currentGroup();
-  if (!grp) return;
-  grp.items.unshift({
-    id: ZEIN_STORE.uid('i'),
-    name: 'صنف جديد',
-    price: 50,
-    note: '',
-    badge: '',
-    avail: true
-  });
-  save('تمت إضافة الصنف ✓');
-  menu();
+  const grp = currentGroup(); if (!grp) return;
+  grp.items.unshift({ id: ZEIN_STORE.uid('i'), name: 'صنف جديد', price: 50, note: '', badge: '', avail: true });
+  save('تمت إضافة الصنف ✓'); menu();
+}
+function dupItem(id) {
+  const grp = currentGroup(); if (!grp) return;
+  const idx = grp.items.findIndex(i => i.id === id); if (idx < 0) return;
+  const copy = JSON.parse(JSON.stringify(grp.items[idx]));
+  copy.id = ZEIN_STORE.uid('i');
+  copy.name = copy.name + ' (نسخة)';
+  grp.items.splice(idx + 1, 0, copy);
+  save('تم نسخ الصنف ✓'); menu();
 }
 function delItem(id) {
   if (!confirm('هل تريد حذف هذا الصنف نهائياً؟')) return;
-  const grp = currentGroup();
-  if (!grp) return;
-  grp.items = grp.items.filter(i => i.id !== id);
-  save('تم حذف الصنف');
-  menu();
+  const grp = currentGroup(); if (!grp) return;
+  grp.items = grp.items.filter(i => i.id !== id); save('تم حذف الصنف'); menu();
 }
 function mvItem(idx, dir) {
-  const grp = currentGroup();
-  if (!grp || idx + dir < 0 || idx + dir >= grp.items.length) return;
+  const grp = currentGroup(); if (!grp || idx + dir < 0 || idx + dir >= grp.items.length) return;
   [grp.items[idx], grp.items[idx + dir]] = [grp.items[idx + dir], grp.items[idx]];
-  save('تم تغيير الترتيب');
-  menu();
+  save('تم تغيير الترتيب'); menu();
 }
-
 function toggleSizes(id) {
-  const it = findItem(id);
-  if (!it) return;
+  const it = findItem(id); if (!it) return;
   if (Array.isArray(it.sizes) && it.sizes.length) {
-    it.price = Number(it.sizes[0].price) || 0;
-    delete it.sizes;
+    it.price = Number(it.sizes[0].price) || 0; delete it.sizes;
   } else {
     const base = Number(it.price) || 80;
-    it.sizes = [
-      { label: 'صغير', price: base },
-      { label: 'وسط', price: base + 30 },
-      { label: 'كبير', price: base + 60 }
-    ];
+    it.sizes = [{ label: 'صغير', price: base }, { label: 'وسط', price: base + 30 }, { label: 'كبير', price: base + 60 }];
     delete it.price;
   }
-  save('تم تحديث نظام الأسعار ✓');
-  menu();
+  save('تم تحديث نظام الأسعار ✓'); menu();
 }
 function addSize(id) {
-  const it = findItem(id);
-  if (!it) return;
+  const it = findItem(id); if (!it) return;
   if (!Array.isArray(it.sizes)) it.sizes = [];
-  it.sizes.push({ label: 'حجم جديد', price: 0 });
-  save('تمت إضافة حجم');
-  menu();
+  it.sizes.push({ label: 'حجم جديد', price: 0 }); save('تمت إضافة حجم'); menu();
 }
 function updSize(id, idx, key, val) {
-  const it = findItem(id);
-  if (!it || !it.sizes || !it.sizes[idx]) return;
-  it.sizes[idx][key] = val;
-  save();
+  const it = findItem(id); if (!it || !it.sizes || !it.sizes[idx]) return;
+  it.sizes[idx][key] = val; save();
 }
 function delSize(id, idx) {
-  const it = findItem(id);
-  if (!it || !it.sizes) return;
-  if (it.sizes.length <= 1) {
-    it.price = Number(it.sizes[0]?.price) || 0;
-    delete it.sizes;
-  } else {
-    it.sizes.splice(idx, 1);
-  }
-  save('تم حذف الحجم');
-  menu();
+  const it = findItem(id); if (!it || !it.sizes) return;
+  if (it.sizes.length <= 1) { it.price = Number(it.sizes[0]?.price) || 0; delete it.sizes; }
+  else { it.sizes.splice(idx, 1); }
+  save('تم حذف الحجم'); menu();
 }
 
 /* ---------- Categories ---------- */
@@ -766,108 +915,162 @@ function cats() {
 }
 function addCat() {
   const id = ZEIN_STORE.uid('sec');
-  D.sections.push({
-    id,
-    title: 'قسم جديد',
-    note: '',
-    visible: true,
-    groups: [{ id: ZEIN_STORE.uid('g'), title: '', note: '', items: [] }]
-  });
-  openCat = id;
-  save('تمت إضافة القسم ✓');
-  cats();
+  D.sections.push({ id, title: 'قسم جديد', note: '', visible: true, groups: [{ id: ZEIN_STORE.uid('g'), title: '', note: '', items: [] }] });
+  openCat = id; save('تمت إضافة القسم ✓'); cats();
 }
 function delCat(n) {
   if (!confirm('سيتم حذف القسم بجميع أصنافه، هل أنت متأكد؟')) return;
-  D.sections.splice(n, 1);
-  ensureSelections();
-  save('تم حذف القسم');
-  cats();
+  D.sections.splice(n, 1); ensureSelections(); save('تم حذف القسم'); cats();
 }
 function mvCat(n, dir) {
-  const a = D.sections;
-  if (n + dir < 0 || n + dir >= a.length) return;
-  [a[n], a[n + dir]] = [a[n + dir], a[n]];
-  save('تم تغيير الترتيب');
-  cats();
+  const a = D.sections; if (n + dir < 0 || n + dir >= a.length) return;
+  [a[n], a[n + dir]] = [a[n + dir], a[n]]; save('تم تغيير الترتيب'); cats();
 }
 
-/* ---------- Settings & Security ---------- */
+/* ---------- Theme & Appearance ---------- */
+function theme() {
+  const t = D.theme || { primary: '#ea580c', deep: '#c2410c', bg: '#fffaf5', soft: '#fff1e6' };
+  const r = D.restaurant;
+  document.getElementById('m').innerHTML = `
+    <div class="head"><h1>🎨 المظهر والألوان وواجهة المنيو</h1></div>
+
+    <div class="card">
+      <h3 style="color:var(--r);margin-bottom:8px">قوالب ألوان جاهزة (ضغطة واحدة)</h3>
+      <div class="presets-grid">
+        ${THEME_PRESETS.map((p, i) => `
+          <div class="preset-card" onclick="applyPreset(${i})">
+            <div class="preset-swatch" style="background:linear-gradient(135deg,${p.primary},${p.deep})"></div>
+            <b style="font-size:13px">${p.name}</b>
+          </div>
+        `).join('')}
+      </div>
+
+      <h3 style="color:var(--r);margin:14px 0 6px">تخصيص الألوان يدوياً</h3>
+      <div class="grid4">
+        <div>
+          <label class="lbl">اللون الأساسي</label>
+          <input type="color" id="t_primary" value="${esc(t.primary)}" oninput="previewTheme()">
+        </div>
+        <div>
+          <label class="lbl">اللون الغامق</label>
+          <input type="color" id="t_deep" value="${esc(t.deep)}" oninput="previewTheme()">
+        </div>
+        <div>
+          <label class="lbl">خلفية المنيو</label>
+          <input type="color" id="t_bg" value="${esc(t.bg)}" oninput="previewTheme()">
+        </div>
+        <div>
+          <label class="lbl">لون اللمسات الفاتح</label>
+          <input type="color" id="t_soft" value="${esc(t.soft)}" oninput="previewTheme()">
+        </div>
+      </div>
+
+      <div class="toggle-row" style="margin-top:16px">
+        <label class="sw"><input type="checkbox" id="t_install" ${r.showInstallBtn !== false ? 'checked' : ''}><span></span></label>
+        <span>إظهار زر «تثبيت التطبيق» في أعلى المنيو</span>
+      </div>
+
+      <div class="theme-preview" id="themePreview">
+        <div class="tp-hero" id="tpHero" style="background:linear-gradient(135deg,${t.primary},${t.deep})">${esc(r.name)} — ${esc(r.slogan)}</div>
+        <div class="tp-body" id="tpBody" style="background:${t.bg}">
+          <div class="tp-card">
+            <div style="font-weight:800;font-size:14px">بيتزا مارجريتا</div>
+            <div id="tpPrice" style="font-weight:900;color:${t.deep};margin-top:2px">110 ${esc(D.currency)}</div>
+            <span class="tp-btn" id="tpBtn" style="background:${t.primary}">إضافة</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px">
+        <button class="btn" onclick="saveTheme()">حفظ المظهر وتطبيقه فوراً</button>
+      </div>
+    </div>`;
+}
+function applyPreset(i) {
+  const p = THEME_PRESETS[i];
+  if (!p) return;
+  document.getElementById('t_primary').value = p.primary;
+  document.getElementById('t_deep').value = p.deep;
+  document.getElementById('t_bg').value = p.bg;
+  document.getElementById('t_soft').value = p.soft;
+  previewTheme();
+}
+function previewTheme() {
+  const primary = document.getElementById('t_primary').value;
+  const deep = document.getElementById('t_deep').value;
+  const bg = document.getElementById('t_bg').value;
+  document.getElementById('tpHero').style.background = `linear-gradient(135deg,${primary},${deep})`;
+  document.getElementById('tpBody').style.background = bg;
+  document.getElementById('tpPrice').style.color = deep;
+  document.getElementById('tpBtn').style.background = primary;
+}
+function saveTheme() {
+  D.theme = {
+    primary: document.getElementById('t_primary').value,
+    deep: document.getElementById('t_deep').value,
+    bg: document.getElementById('t_bg').value,
+    soft: document.getElementById('t_soft').value
+  };
+  D.restaurant.showInstallBtn = document.getElementById('t_install').checked;
+  save('تم حفظ ألوان ومظهر المنيو ✓');
+}
+
+/* ---------- Settings, Ordering, Social & Security ---------- */
 function set() {
   const r = D.restaurant;
+  const soc = r.social || {};
   const p1 = r.phones?.[0] || '';
   const p2 = r.phones?.[1] || '';
   document.getElementById('m').innerHTML = `
-    <div class="head"><h1>إعدادات الهوية والواتساب والأمان</h1></div>
+    <div class="head"><h1>إعدادات الهوية والطلب والسوشيال والأمان</h1></div>
 
     <div class="card">
       <h3 style="color:var(--r);margin-bottom:6px">بيانات المطعم والتواصل</h3>
       <div class="grid2">
-        <div>
-          <label class="lbl">اسم المطعم</label>
-          <input id="f_name" value="${esc(r.name)}" placeholder="مطعم زين">
-        </div>
-        <div>
-          <label class="lbl">الشعار الترحيبي (Slogan)</label>
-          <input id="f_slogan" value="${esc(r.slogan)}" placeholder="زين الطعم زين اللمة">
-        </div>
-        <div>
-          <label class="lbl">نص التوصيل</label>
-          <input id="f_delivery" value="${esc(r.delivery)}" placeholder="خدمة توصيل ٢٤ ساعة">
-        </div>
-        <div>
-          <label class="lbl">رقم واتساب لاستقبال الطلبات (بكود الدولة بدون +)</label>
-          <input id="f_whatsapp" dir="ltr" value="${esc(r.whatsapp)}" placeholder="201070823703">
-        </div>
-        <div>
-          <label class="lbl">رقم التليفون الأول (يظهر في أسفل المنيو)</label>
-          <input id="f_phone1" dir="ltr" value="${esc(p1)}" placeholder="01070823703">
-        </div>
-        <div>
-          <label class="lbl">رقم التليفون الثاني (اختياري)</label>
-          <input id="f_phone2" dir="ltr" value="${esc(p2)}" placeholder="01133684282">
-        </div>
-        <div>
-          <label class="lbl">العنوان (اختياري)</label>
-          <input id="f_address" value="${esc(r.address || '')}" placeholder="مثال: شارع ...">
-        </div>
-        <div>
-          <label class="lbl">مواعيد العمل (اختياري)</label>
-          <input id="f_hours" value="${esc(r.hours || '')}" placeholder="مثال: يومياً 24 ساعة">
-        </div>
-        <div>
-          <label class="lbl">العملة</label>
-          <input id="f_currency" value="${esc(D.currency || 'جنيه')}" placeholder="جنيه">
-        </div>
+        <div><label class="lbl">اسم المطعم</label><input id="f_name" value="${esc(r.name)}"></div>
+        <div><label class="lbl">الشعار الترحيبي</label><input id="f_slogan" value="${esc(r.slogan)}"></div>
+        <div><label class="lbl">نص التوصيل</label><input id="f_delivery" value="${esc(r.delivery)}"></div>
+        <div><label class="lbl">رقم الواتساب للطلبات (بدون +)</label><input id="f_whatsapp" dir="ltr" value="${esc(r.whatsapp)}"></div>
+        <div><label class="lbl">رقم التليفون الأول</label><input id="f_phone1" dir="ltr" value="${esc(p1)}"></div>
+        <div><label class="lbl">رقم التليفون الثاني (اختياري)</label><input id="f_phone2" dir="ltr" value="${esc(p2)}"></div>
+        <div><label class="lbl">العنوان (اختياري)</label><input id="f_address" value="${esc(r.address || '')}"></div>
+        <div><label class="lbl">مواعيد العمل (اختياري)</label><input id="f_hours" value="${esc(r.hours || '')}"></div>
+        <div><label class="lbl">العملة</label><input id="f_currency" value="${esc(D.currency || 'جنيه')}"></div>
       </div>
+    </div>
 
-      <div style="margin-top:16px;display:flex;align-items:center;gap:12px">
-        <label class="sw"><input type="checkbox" id="f_ordering" ${r.ordering !== false ? 'checked' : ''}><span></span></label>
-        <span style="font-weight:700;font-size:14px">تفعيل سلة الطلبات والإرسال عبر واتساب</span>
+    <div class="card">
+      <h3 style="color:var(--r);margin-bottom:6px">🛒 إعدادات الطلب والتوصيل</h3>
+      <div class="grid2">
+        <div><label class="lbl">رسوم التوصيل (${esc(D.currency)} — 0 لإخفائها)</label><input type="number" dir="ltr" id="f_fee" value="${Number(r.deliveryFee) || 0}"></div>
+        <div><label class="lbl">الحد الأدنى لطلب التوصيل (${esc(D.currency)} — 0 بدون حد)</label><input type="number" dir="ltr" id="f_min" value="${Number(r.minOrder) || 0}"></div>
       </div>
+      <div class="toggle-row"><label class="sw"><input type="checkbox" id="f_ordering" ${r.ordering !== false ? 'checked' : ''}><span></span></label><span>تفعيل سلة الطلبات والإرسال عبر واتساب</span></div>
+      <div class="toggle-row"><label class="sw"><input type="checkbox" id="f_allowDel" ${r.allowDelivery !== false ? 'checked' : ''}><span></span></label><span>السماح بخيار «توصيل»</span></div>
+      <div class="toggle-row"><label class="sw"><input type="checkbox" id="f_allowPick" ${r.allowPickup !== false ? 'checked' : ''}><span></span></label><span>السماح بخيار «استلام من الفرع»</span></div>
+    </div>
 
-      <div style="margin-top:18px">
+    <div class="card">
+      <h3 style="color:var(--r);margin-bottom:6px">🌐 روابط السوشيال ميديا والخريطة (تظهر أسفل المنيو)</h3>
+      <div class="grid2">
+        <div><label class="lbl">فيسبوك (URL)</label><input id="f_fb" dir="ltr" value="${esc(soc.facebook || '')}" placeholder="https://facebook.com/..."></div>
+        <div><label class="lbl">إنستجرام (URL)</label><input id="f_ig" dir="ltr" value="${esc(soc.instagram || '')}" placeholder="https://instagram.com/..."></div>
+        <div><label class="lbl">تيك توك (URL)</label><input id="f_tt" dir="ltr" value="${esc(soc.tiktok || '')}" placeholder="https://tiktok.com/@..."></div>
+        <div><label class="lbl">رابط الموقع على Google Maps</label><input id="f_maps" dir="ltr" value="${esc(soc.maps || '')}" placeholder="https://maps.google.com/..."></div>
+      </div>
+      <div style="margin-top:16px">
         <button class="btn" onclick="saveSettings()">حفظ جميع الإعدادات</button>
       </div>
     </div>
 
     <div class="card">
       <h3 style="color:var(--r);margin-bottom:6px">🔒 تغيير كلمة مرور لوحة التحكم</h3>
-      <p style="font-size:13.5px;color:var(--ink-soft);margin-bottom:10px">تُحفظ كلمة المرور مشفّرة بالكامل على السيرفر (Cloudflare KV) ولا تظهر في الكود أو في المنيو نهائياً. يمكنك تغييرها في أي وقت.</p>
+      <p style="font-size:13.5px;color:var(--ink-soft);margin-bottom:10px">تُحفظ كلمة المرور مشفّرة بالكامل على Cloudflare KV. يمكنك تغييرها في أي وقت.</p>
       <div class="grid2">
-        <div>
-          <label class="lbl">كلمة المرور الحالية</label>
-          <input type="password" id="pw_cur" dir="ltr" placeholder="••••••••">
-        </div>
+        <div><label class="lbl">كلمة المرور الحالية</label><input type="password" id="pw_cur" dir="ltr" placeholder="••••••••"></div>
         <div></div>
-        <div>
-          <label class="lbl">كلمة المرور الجديدة (٦ أحرف على الأقل)</label>
-          <input type="password" id="pw_new" dir="ltr" placeholder="••••••••">
-        </div>
-        <div>
-          <label class="lbl">تأكيد كلمة المرور الجديدة</label>
-          <input type="password" id="pw_conf" dir="ltr" placeholder="••••••••">
-        </div>
+        <div><label class="lbl">كلمة المرور الجديدة (٦ أحرف على الأقل)</label><input type="password" id="pw_new" dir="ltr" placeholder="••••••••"></div>
+        <div><label class="lbl">تأكيد كلمة المرور الجديدة</label><input type="password" id="pw_conf" dir="ltr" placeholder="••••••••"></div>
       </div>
       <div style="margin-top:14px">
         <button class="btn" id="pwBtn" onclick="changePass()">تحديث كلمة المرور</button>
@@ -880,14 +1083,23 @@ function saveSettings() {
   D.restaurant.slogan = document.getElementById('f_slogan').value.trim();
   D.restaurant.delivery = document.getElementById('f_delivery').value.trim();
   D.restaurant.whatsapp = document.getElementById('f_whatsapp').value.replace(/[^\d]/g, '');
-  const phones = [
+  D.restaurant.phones = [
     document.getElementById('f_phone1').value.trim(),
     document.getElementById('f_phone2').value.trim()
   ].filter(Boolean);
-  D.restaurant.phones = phones;
   D.restaurant.address = document.getElementById('f_address').value.trim();
   D.restaurant.hours = document.getElementById('f_hours').value.trim();
+  D.restaurant.deliveryFee = Math.max(0, Number(document.getElementById('f_fee').value) || 0);
+  D.restaurant.minOrder = Math.max(0, Number(document.getElementById('f_min').value) || 0);
   D.restaurant.ordering = document.getElementById('f_ordering').checked;
+  D.restaurant.allowDelivery = document.getElementById('f_allowDel').checked;
+  D.restaurant.allowPickup = document.getElementById('f_allowPick').checked;
+  D.restaurant.social = {
+    facebook: document.getElementById('f_fb').value.trim(),
+    instagram: document.getElementById('f_ig').value.trim(),
+    tiktok: document.getElementById('f_tt').value.trim(),
+    maps: document.getElementById('f_maps').value.trim()
+  };
   D.currency = document.getElementById('f_currency').value.trim() || 'جنيه';
   save('تم حفظ الإعدادات ✓');
 }
@@ -934,7 +1146,7 @@ function data() {
     <div class="head"><h1>النسخ الاحتياطي واستعادة المنيو</h1></div>
     <div class="card">
       <p style="font-size:14.5px;margin-bottom:14px;line-height:1.7">
-        يمكنك تحميل ملف نسخة احتياطية بجميع الأصناف والأسعار والأقسام والإعدادات، أو رفع نسخة سابقة، أو إعادة ضبط المنيو لنسخة مطعم زين الأصلية.
+        يمكنك تحميل ملف نسخة احتياطية بجميع الأصناف والأسعار والأقسام والألوان والإعدادات، أو رفع نسخة سابقة، أو إعادة ضبط المنيو لنسخة مطعم زين الأصلية.
       </p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn" onclick="exp()">⬇ تحميل نسخة احتياطية (JSON)</button>
@@ -959,9 +1171,7 @@ function imp(file) {
       ensureSelections();
       save('تم استيراد المنيو بنجاح ✓');
       draw();
-    } catch {
-      toast('الملف غير صالح');
-    }
+    } catch { toast('الملف غير صالح'); }
   };
   r.readAsText(file);
 }
