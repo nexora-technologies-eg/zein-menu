@@ -1,5 +1,5 @@
 // Lightweight Service Worker for Zein Restaurant PWA installability & fast loading
-const CACHE_NAME = 'zein-pwa-v4';
+const CACHE_NAME = 'zein-pwa-v5';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

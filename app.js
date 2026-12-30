@@ -20,7 +20,10 @@
   var clearSearchEl = document.getElementById("clearSearch");
   var searchEmptyEl = document.getElementById("searchEmpty");
   var searchQuery = "";
-  var revealObserver = null;
+  var activeChipId = "";
+  var scrollSpyBound = false;
+  var scrollSpyTicking = false;
+  var manualScrollUntil = 0;
   var heroSloganEl = document.getElementById("heroSlogan");
   var heroDeliveryEl = document.getElementById("heroDelivery");
   var heroMetaEl = document.getElementById("heroMeta");
@@ -299,10 +302,14 @@
       chip.appendChild(chipLabel);
       chip.appendChild(chipCnt);
       chip.addEventListener("click", function () {
-        var target = document.getElementById("sec-" + section.id);
+        var targetId = "sec-" + section.id;
+        setActiveChip(targetId);
+        manualScrollUntil = Date.now() + 750;
+        var target = document.getElementById(targetId);
         if (target) {
-          var top = target.getBoundingClientRect().top + window.pageYOffset - 66;
-          window.scrollTo({ top: top, behavior: "smooth" });
+          var navH = navEl ? navEl.offsetHeight : 60;
+          var top = target.getBoundingClientRect().top + window.pageYOffset - navH - 8;
+          window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
         }
       });
       navFrag.appendChild(chip);
@@ -460,35 +467,31 @@
   }
 
   function setupCardReveal() {
-    if (revealObserver) {
-      revealObserver.disconnect();
-      revealObserver = null;
+    // Instant visibility for maximum scroll speed & zero blank cards
+  }
+
+  function setActiveChip(targetId) {
+    if (!navEl || activeChipId === targetId) return;
+    activeChipId = targetId;
+    var chips = navEl.querySelectorAll(".nav-chip");
+    var activeChip = null;
+    for (var i = 0; i < chips.length; i++) {
+      var on = chips[i].dataset.target === targetId;
+      chips[i].classList.toggle("is-active", on);
+      if (on) activeChip = chips[i];
     }
-    var cards = Array.prototype.slice.call(menuEl.querySelectorAll(".card"));
-    if (!cards.length) return;
-    if (!("IntersectionObserver" in window) || searchQuery.trim()) {
-      cards.forEach(function (c) { c.classList.add("is-in"); });
-      return;
-    }
-    cards.forEach(function (c) { c.classList.add("reveal"); });
-    revealObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-in");
-        revealObserver.unobserve(entry.target);
+    if (activeChip && navEl.scrollWidth > navEl.clientWidth) {
+      // RTL-safe horizontal centering using bounding rects
+      var navRect = navEl.getBoundingClientRect();
+      var chipRect = activeChip.getBoundingClientRect();
+      var chipCenter = chipRect.left + chipRect.width / 2;
+      var navCenter = navRect.left + navRect.width / 2;
+      var delta = chipCenter - navCenter;
+      navEl.scrollTo({
+        left: navEl.scrollLeft + delta,
+        behavior: "smooth"
       });
-    }, { rootMargin: "220px 0px 80px 0px", threshold: 0.01 });
-    cards.forEach(function (c, idx) {
-      if (idx < 12) {
-        c.classList.add("is-in");
-      } else {
-        revealObserver.observe(c);
-      }
-    });
-    // Fallback so fast jumps never leave a card hidden
-    window.setTimeout(function () {
-      cards.forEach(function (c) { c.classList.add("is-in"); });
-    }, 650);
+    }
   }
 
   /* ---------- card action: add button, stepper, or sold-out pill ---------- */
@@ -813,28 +816,47 @@
     }, 280);
   }
 
-  /* ---------- nav active state on scroll ---------- */
-  function trackScroll() {
-    if (scrollObserver) {
-      scrollObserver.disconnect();
-      scrollObserver = null;
+  /* ---------- nav active state on scroll (RTL-safe scroll spy) ---------- */
+  function updateScrollSpy() {
+    scrollSpyTicking = false;
+    if (Date.now() < manualScrollUntil) return;
+    var sections = menuEl.querySelectorAll(".section");
+    if (!sections.length) return;
+
+    var navBottom = navEl ? navEl.getBoundingClientRect().bottom : 60;
+    var triggerY = navBottom + 28;
+    var currentId = sections[0].id;
+
+    for (var i = 0; i < sections.length; i++) {
+      var rect = sections[i].getBoundingClientRect();
+      if (rect.top <= triggerY) {
+        currentId = sections[i].id;
+      } else {
+        break;
+      }
     }
-    var sections = Array.prototype.slice.call(menuEl.querySelectorAll(".section"));
-    var chips = Array.prototype.slice.call(navEl.querySelectorAll(".nav-chip"));
-    if (!sections.length || !("IntersectionObserver" in window)) return;
 
-    scrollObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          var id = entry.target.id;
-          chips.forEach(function (c) {
-            c.classList.toggle("is-active", c.dataset.target === id);
-          });
+    // If scrolled near the very bottom, activate the last section
+    var scrollBottom = (window.scrollY || window.pageYOffset || 0) + window.innerHeight;
+    if (scrollBottom >= document.documentElement.scrollHeight - 24) {
+      currentId = sections[sections.length - 1].id;
+    }
+
+    setActiveChip(currentId);
+  }
+
+  function trackScroll() {
+    activeChipId = "";
+    if (!scrollSpyBound) {
+      scrollSpyBound = true;
+      window.addEventListener("scroll", function () {
+        if (!scrollSpyTicking) {
+          scrollSpyTicking = true;
+          requestAnimationFrame(updateScrollSpy);
         }
-      });
-    }, { rootMargin: "-62px 0px -70% 0px", threshold: 0 });
-
-    sections.forEach(function (s) { scrollObserver.observe(s); });
+      }, { passive: true });
+    }
+    updateScrollSpy();
   }
 
   /* ---------- events ---------- */
